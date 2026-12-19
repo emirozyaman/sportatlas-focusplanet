@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ---------- Gezegen ekranı animasyonları ---------- */
+/* SVG öğelerinde "transform-box: fill-box" öğenin kendi merkezinden ölçeklenmesini sağlar */
+
+/* Yeni kubbe: yoktan belirip hafifçe zıplayarak yerine oturur */
+@keyframes pf-dome-pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.4);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.pf-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pf-dome-pop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+/* Yeni kubbenin çevresinde yayılan halkalar */
+@keyframes pf-ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+.pf-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pf-ripple 1.6s ease-out 2 both;
+}
+
+/* Yeni kubbeden etrafa saçılan küçük parıltılar (--dx / --dy her parıltıya özel) */
+@keyframes pf-spark {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+    opacity: 0;
+  }
+}
+.pf-spark {
+  animation: pf-spark 1.1s ease-out both;
+}
+
+/* Yıldız parıltısı */
+@keyframes pf-twinkle {
+  0%,
+  100% {
+    opacity: var(--pf-o, 0.9);
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+.pf-twinkle {
+  animation: pf-twinkle var(--pf-d, 4s) ease-in-out var(--pf-delay, 0s) infinite;
+}
+
+/* Gezegenin etrafında dönen uydu */
+@keyframes pf-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pf-orbit {
+  transform-origin: 50px 50px;
+  animation: pf-orbit 90s linear infinite;
+}
+
+/* Atmosfer parıltısı */
+@keyframes pf-halo {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.pf-halo {
+  animation: pf-halo 6s ease-in-out infinite;
+}
+
+/* Boş gezegende "ilk kubben buraya gelecek" işareti */
+@keyframes pf-ghost {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+.pf-ghost {
+  animation: pf-ghost 2.6s ease-in-out infinite;
+}
+
+/* Arada bir geçen kayan yıldız */
+@keyframes pf-shoot {
+  0% {
+    transform: translate(0, 0) rotate(-30deg);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  9% {
+    transform: translate(-45vw, 26vw) rotate(-30deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-45vw, 26vw) rotate(-30deg);
+    opacity: 0;
+  }
+}
+.pf-shoot {
+  animation: pf-shoot 13s linear 4s infinite;
+}
+
+/* Detay balonunun yumuşak belirmesi (yatayda ortalamak için translateX(-50%) korunur) */
+@keyframes pf-fade {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.pf-fade {
+  transform: translateX(-50%);
+  animation: pf-fade 0.18s ease-out both;
+}
+
+/* Kubbe etkileşimi: üzerine gelince büyür, seçiliyken/odaktayken halka görünür */
+.pf-dome {
+  cursor: pointer;
+  outline: none;
+}
+.pf-dome-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s ease-out;
+}
+.pf-dome:hover .pf-dome-body,
+.pf-dome:focus-visible .pf-dome-body {
+  transform: scale(1.12);
+}
+.pf-ring {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.pf-dome:hover .pf-ring,
+.pf-dome:focus-visible .pf-ring,
+.pf-dome[data-active="true"] .pf-ring {
+  opacity: 1;
+}
+
+/* İstatistik grafiği: çubuklar aşağıdan yukarı büyür */
+@keyframes pf-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.pf-grow {
+  transform-origin: bottom;
+  animation: pf-grow 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* "Hareketi azalt" ayarı açık olan kullanıcılarda süslü animasyonlar kapanır */
+@media (prefers-reduced-motion: reduce) {
+  .pf-grow {
+    animation: none !important;
+  }
+  .pf-pop,
+  .pf-spark,
+  .pf-twinkle,
+  .pf-orbit,
+  .pf-halo,
+  .pf-ghost,
+  .pf-fade,
+  .pf-shoot {
+    animation: none !important;
+  }
+  .pf-ripple,
+  .pf-spark,
+  .pf-shoot {
+    display: none;
+  }
+  .pf-dome-body {
+    transition: none;
+  }
+}

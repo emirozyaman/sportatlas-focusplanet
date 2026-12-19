@@ -1,0 +1,52 @@
+"use client";
+
+// Ana düzenin (layout) kendisi bozulursa son çare sayfası. Kendi <html> ve <body> etiketlerini taşımak zorundadır
+// ve uygulamanın CSS dosyası burada yüklenmez; bu yüzden stiller satır içi yazıldı.
+export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+  return (
+    <html lang="tr">
+      <body
+        style={{
+          margin: 0,
+          minHeight: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "16px",
+          padding: "24px",
+          textAlign: "center",
+          background: "#020617",
+          color: "#fff",
+          fontFamily: "system-ui, sans-serif",
+        }}
+      >
+        <title>Bir sorun çıktı | Çalışma Gezegeni</title>
+        <div style={{ fontSize: 56 }} aria-hidden="true">
+          🛰️
+        </div>
+        <h1 style={{ margin: 0, fontSize: 26 }}>Bir sorun çıktı</h1>
+        <p style={{ margin: 0, maxWidth: 420, color: "#cbd5e1" }}>
+          Beklenmedik bir hata oluştu. Sayfayı yenilemeyi dene. Çalışmaların kaybolmadı.
+        </p>
+        <button
+          type="button"
+          onClick={() => retry()}
+          style={{
+            minHeight: 48,
+            padding: "0 24px",
+            border: 0,
+            borderRadius: 12,
+            background: "#6366f1",
+            color: "#fff",
+            fontSize: 16,
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
+        >
+          Tekrar dene
+        </button>
+      </body>
+    </html>
+  );
+}

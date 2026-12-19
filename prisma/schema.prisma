@@ -1,0 +1,103 @@
+// Çalışma Gezegeni - veritabanı şeması (SQLite)
+// Bağlantı adresi (DATABASE_URL) prisma.config.ts dosyasında okunur.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Öğrenci hesabı
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String // Şifrenin kendisi değil, hash'i saklanır
+  grade        Int // Sınıf seviyesi: 9, 10, 11 veya 12 (uygulama tarafında doğrulanır)
+  createdAt    DateTime @default(now())
+
+  studySessions StudySession[]
+  domes         Dome[]
+  authSessions  AuthSession[]
+}
+
+// Giriş oturumu (çerezdeki oturum anahtarının karşılığı)
+// Çereze rastgele bir anahtar yazılır; veritabanında sadece o anahtarın
+// SHA-256 özeti (tokenHash) tutulur. Veritabanı sızsa bile anahtar ele geçmez.
+model AuthSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Bir çalışma oturumu: kronometre başladığında oluşur
+// startedAt ve endedAt SUNUCU saatiyle yazılır, istemciye güvenilmez.
+model StudySession {
+  id              String    @id @default(cuid())
+  userId          String
+  subject         String // Ders, örn. "Matematik"
+  topic           String // Konu, örn. "Üslü Sayılar"
+  startedAt       DateTime  @default(now())
+  endedAt         DateTime?
+  durationMinutes Int? // Kronometre durunca sunucu hesaplar
+  // RUNNING        -> kronometre çalışıyor (öğrenci başına en fazla 1 tane:
+  //                   veritabanında "StudySession_one_running_per_user" kısmi indeksi zorlar)
+  // AWAITING_QUIZ  -> durdu (en az 10 dk), quiz çözülmeyi bekliyor
+  // TOO_SHORT      -> 10 dakikadan kısa bitirildi: quiz ve kubbe yok
+  // COMPLETED      -> quiz bitti, puan ve kubbe işlendi
+  // CANCELLED      -> iptal edildi veya geçersiz sayıldı
+  // durationMinutes: tam dakika (aşağı yuvarlanır), en fazla 180 sayılır
+  status          String    @default("RUNNING")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz?
+  dome Dome?
+
+  @@index([userId, status])
+  @@index([userId, startedAt])
+}
+
+// Bir oturum için üretilen 10 soruluk test (oturum başına tek quiz)
+model Quiz {
+  id           String    @id @default(cuid())
+  sessionId    String    @unique
+  // Soru listesi: [{ question, options: [4 şık], correctIndex, explanation? }]
+  // correctIndex SADECE sunucuda kalır; quiz bitmeden tarayıcıya gönderilmez.
+  questions    Json
+  // Öğrencinin cevapları: [0..3 arası şık numarası veya null]
+  answers      Json?
+  correctCount Int?
+  accuracy     Float? // 0 ile 1 arası
+  createdAt    DateTime  @default(now())
+  submittedAt  DateTime?
+
+  session StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+// Öğrencinin gezegenine eklenen kubbe
+model Dome {
+  id        String   @id @default(cuid())
+  userId    String
+  sessionId String   @unique
+  size      String // SMALL, MEDIUM veya LARGE
+  score     Float // min(dakika, 180) x doğruluk oranı
+  positionX Float // Gezegen üzerindeki konum, 0-100 arası yüzde
+  positionY Float // Gezegen üzerindeki konum, 0-100 arası yüzde
+  subject   String // Kubbenin rengi/ikonu için ders adı
+  createdAt DateTime @default(now()) // Haftalık liderlik tablosu bu tarihe bakar
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}

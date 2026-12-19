@@ -1,0 +1,42 @@
+"use client";
+
+import { useActionState } from "react";
+import { addTestMinutes } from "@/app/actions/study";
+import { withNetworkGuard } from "@/lib/network-guard";
+
+type BoosterState = { message?: string } | undefined;
+const guardedAddMinutes = withNetworkGuard<BoosterState, FormData>(
+  // addTestMinutes form verisi almaz; useActionState yine de (önceki durum, form) ile çağırır
+  () => addTestMinutes(),
+  (message) => ({ message }),
+);
+
+// SADECE JÜRİ TESTİ İÇİN. Geniş ekranda sağ altta köşede durur, telefonda kartın altında görünür.
+export function DemoTimeBooster({ bonusMinutes }: { bonusMinutes: number }) {
+  const [state, action, pending] = useActionState(guardedAddMinutes, undefined);
+
+  return (
+    <aside
+      aria-label="Jüri test aracı"
+      className="mt-4 rounded-xl border border-dashed border-amber-400/50 bg-amber-500/10 p-3 text-left sm:fixed sm:bottom-4 sm:right-4 sm:z-40 sm:mt-0 sm:w-56 sm:bg-slate-900/95 sm:shadow-xl"
+    >
+      <form action={action}>
+        <button
+          type="submit"
+          disabled={pending}
+          className="min-h-11 w-full rounded-lg bg-amber-400 px-3 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200 disabled:opacity-60"
+        >
+          {pending ? "Ekleniyor..." : `+${bonusMinutes} dk ekle`}
+        </button>
+      </form>
+      <p className="mt-2 text-xs leading-snug text-amber-100">
+        🧪 Sadece jüri testi için. Uygulamanın gerçek halinde bu buton yoktur.
+      </p>
+      {state?.message && (
+        <p role="alert" className="mt-2 text-xs text-red-300">
+          {state.message}
+        </p>
+      )}
+    </aside>
+  );
+}
