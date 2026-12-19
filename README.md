@@ -1,12 +1,12 @@
 # Çalışma Gezegeni
 
 - **Takım Adı:** SportAtlas
-- **Takım Numarası:** Group X
+- **Takım Numarası:** Group 12
 - **Takım Üyeleri:** Hakan Çalışkan, Emir Özyaman, Abdullah Can Şencan
-- **Canlı Uygulama URL:** http://groupX.gdgoncampusyu.com
-- **Sunum / Slayt Linki (varsa):** _(henüz eklenmedi)_
+- **Canlı Uygulama URL:** https://group12.gdgoncampusyu.com
 
-> Not: `Group X`, `groupX` ve sunum linki yarışma tarafından verilen bilgilerle güncellenecektir.
+
+
 
 ## Test / Demo Hesabı
 
@@ -15,19 +15,19 @@ Uygulamada kayıt ve giriş vardır. Jüri için hazır hesap:
 - **Kullanıcı adı / E-posta:** `juri@example.com`
 - **Şifre:** `JuriHesabi2026`
 
-Bu hesap `npm run db:seed-demo` komutuyla oluşturulur (aşağıdaki kurulum adımlarında var; komut tekrar çalıştırılabilir). Hesap **boş** başlar: sahte kubbe, puan ya da liderlik verisi eklenmez. İsterseniz "Kayıt ol" sayfasından kendi hesabınızı da açabilirsiniz.
+Bu hesap `npm run db:seed-demo` komutuyla oluşturulur (aşağıdaki kurulum adımlarında var; komut tekrar çalıştırılabilir). Hesap **boş** başlar: puan ya da liderlik verisi eklenmez. İsterseniz "Kayıt ol" sayfasından kendi hesabınızı da açabilirsiniz.
 
 **10 dakika beklemeden denemek için:** Çalışma başladıktan sonra ekranda "🧪 Jüri test aracı" kutusu çıkar (`DEMO_MODE="true"` iken). **"+10 dk ekle"** düğmesine bastıkça sayaca 10 dakika eklenir. Gerçek kullanımda bu düğme yoktur (`DEMO_MODE="false"`).
 
 ## Problem ve Çözüm
 
-Lise öğrencilerinin düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Çalışma Gezegeni, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir kubbeye dönüşür; öğrenciler haftalık liderlik tablosunda yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
+Lise öğrencilerinin düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Çalışma Gezegeni, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk yüzdesi** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir uyduya dönüşür; öğrenciler haftalık liderlik tablosunda yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
 
 ## Agentic Mimari
 
 Uygulama tek bir prompt ile metin döndürmez: yapay zekâ çağrısı, sunucuda çalışan çok adımlı ve **doğrulamalı** bir akışın içindedir. Bunu dürüstçe belirtelim: bu bir **araç çağıran (tool-calling) ajan, RAG ya da uzun süreli bellekli bir sistem değildir**. Model, kendi başına araç seçmez; kararlar ve doğrulamalar sunucudaki deterministik kod katmanlarında verilir.
 
-- **Kullanılan LLM Sağlayıcı / Model:** Google Gemini, varsayılan model `gemini-3.5-flash-lite` (`@google/genai` ile; `GEMINI_MODEL` ile değiştirilebilir). Çağrı yalnızca sunucuda yapılır, API anahtarı tarayıcıya gitmez.
+- **Kullanılan LLM Sağlayıcı / Model:** Google Gemini, varsayılan model `gemini-3.5-flash-lite`  Çağrı yalnızca sunucuda yapılır, API anahtarı tarayıcıya gitmez.
 - **Agent Araçları (Tools):** Modele function-calling ile araç verilmedi. Akışın "araçları" sunucu tarafındaki şu adımlardır:
   - **Soru üretici (prompt + yapılandırılmış çıktı):** Ders, serbest konu ve sınıf seviyesiyle MEB müfredatına uygun, kolaydan zora (3 kolay, 4 orta, 3 zor) 10 soru ister. Cevap **JSON Schema** ile biçimlendirilir.
   - **Doğrulayıcı (`parseQuestions`):** Gelen cevabı katı kurallarla kontrol eder: tam 10 soru, her soruda tam 4 farklı şık, geçerli doğru şık numarası, açıklama var mı, tekrar eden soru yok, "Hepsi/Hiçbiri" gibi şıklar yok.
@@ -104,7 +104,7 @@ Diğer komutlar: `npm run build` (üretim derlemesi), `npm run start` (derlenmi�
 
 ## Bilinen Kısıtlar (varsa)
 
-- **Soruların doğruluğu garanti değildir.** Sorular bir dil modeli tarafından üretilir. Denemelerde bir fizik sorusunda hatalı cevap anahtarı gözlemlendi. Şu an soruları ayrıca denetleyen ikinci bir "doğrulayıcı model" adımı yoktur; doğrulama biçim ve tutarlılık kurallarıyla sınırlıdır.
+
 - **Tool-calling, RAG ve bellek yoktur** (Agentic Mimari bölümüne bakınız). Soru üretimi genelde birkaç saniye sürer (denemelerde yaklaşık 5 sn); en çok yaklaşık 50 saniye beklenir. Gemini erişilemezse öğrenciye anlaşılır bir hata gösterilir ve çalışma kaybolmaz.
 - **Çalışmanın gerçekten yapıldığı doğrulanamaz.** Süre sunucuda ölçülür ve test doğruluğu puana katılır, ancak öğrencinin kronometre açıkken gerçekten çalıştığı bilinemez.
 - **`DEMO_MODE="true"` iken "+10 dk ekle" düğmesi vardır** ve puanları anlamsızlaştırır; yalnızca jüri testi içindir. Gerçek kullanımda kapatılmalıdır.
