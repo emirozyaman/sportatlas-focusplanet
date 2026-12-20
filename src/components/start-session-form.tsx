@@ -5,7 +5,8 @@ import { startSession } from "@/app/actions/study";
 import { buttonClass, Field, FormMessage, inputClass } from "@/components/form-ui";
 import { textField, withNetworkGuard } from "@/lib/network-guard";
 import { MIN_DOME_MINUTES, type StartFormState } from "@/lib/study-rules";
-import { SUBJECTS } from "@/lib/subjects";
+import { schoolLevelOf, type SchoolLevel } from "@/lib/school";
+import { subjectsForGrade } from "@/lib/subjects";
 
 // İnternet kesilirse hata sayfası yerine formda mesaj göster (ders ve konu korunur)
 const guardedStart = withNetworkGuard<StartFormState, FormData>(startSession, (message, data) => ({
@@ -13,7 +14,16 @@ const guardedStart = withNetworkGuard<StartFormState, FormData>(startSession, (m
   values: { subject: textField(data, "subject"), topic: textField(data, "topic") },
 }));
 
-export function StartSessionForm() {
+// Konu kutusunun altındaki örnekler öğrencinin düzeyine uygun olsun
+const TOPIC_EXAMPLES: Record<SchoolLevel, string> = {
+  ilkokul: "Toplama İşlemi, Mevsimler",
+  ortaokul: "Kesirler, Hücre ve Bölünmeler",
+  lise: "Üslü Sayılar, Newton'un Hareket Yasaları",
+};
+
+// grade: öğrencinin sınıfı. Menüde sadece o sınıfta okutulan dersler görünür.
+export function StartSessionForm({ grade }: { grade: number }) {
+  const subjects = subjectsForGrade(grade);
   const [state, action, pending] = useActionState(guardedStart, undefined);
   const errors = state?.errors ?? {};
   const values = state?.values ?? {};
@@ -42,7 +52,7 @@ export function StartSessionForm() {
             <option value="" disabled>
               Ders seç...
             </option>
-            {SUBJECTS.map((s) => (
+            {subjects.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -50,7 +60,7 @@ export function StartSessionForm() {
           </select>
         </Field>
 
-        <Field id="topic" label="Konu" error={errors.topic} hint="Serbest yaz. Örnek: Üslü Sayılar, Newton'un Hareket Yasaları">
+        <Field id="topic" label="Konu" error={errors.topic} hint={`Serbest yaz. Örnek: ${TOPIC_EXAMPLES[schoolLevelOf(grade)]}`}>
           <input
             id="topic"
             name="topic"

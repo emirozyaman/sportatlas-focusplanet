@@ -4,14 +4,7 @@
 import { addDays, dayKey } from "@/lib/stats-rules";
 
 export const LEADERBOARD_SIZE = 20;
-export const GRADES = [9, 10, 11, 12] as const;
-
-// ?sinif=10 -> 10, ?sinif=tum / boş / geçersiz -> null (tüm sınıflar)
-export function parseGradeFilter(raw: string | string[] | undefined): number | null {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  const n = Number(value);
-  return (GRADES as readonly number[]).includes(n) && String(n) === value ? n : null;
-}
+// Liste okul düzeyine göre süzülür (ilkokul / ortaokul / lise / tümü): bkz. "@/lib/school"
 
 // ---- Hafta ----
 

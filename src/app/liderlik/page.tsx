@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { Starfield } from "@/components/starfield";
 import { isDemoMode } from "@/lib/demo";
 import { getLeaderboard, type LeaderboardEntry, type MyStanding } from "@/lib/leaderboard";
-import { GRADES, LEADERBOARD_SIZE, parseGradeFilter } from "@/lib/leaderboard-rules";
+import { LEADERBOARD_SIZE } from "@/lib/leaderboard-rules";
+import { levelInfo, parseLevelFilter, SCHOOL_LEVELS, schoolLevelOf, type SchoolLevel } from "@/lib/school";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Haftalık Liderlik | Focus Planet" };
@@ -20,19 +21,25 @@ const MEDALS: Record<number, { icon: string; ring: string }> = {
   3: { icon: "🥉", ring: "border-orange-400/50 bg-orange-400/10" },
 };
 
-function FilterChips({ active }: { active: number | null }) {
-  const items: { label: string; grade: number | null }[] = [
-    { label: "Tümü", grade: null },
-    ...GRADES.map((g) => ({ label: `${g}. sınıf`, grade: g })),
+// Seçili düzey için kısa açıklama: "lise öğrencileri" / "tüm öğrenciler"
+function scopeLabel(level: SchoolLevel | null) {
+  return level === null ? "tüm öğrenciler" : `${levelInfo(level).label.toLocaleLowerCase("tr")} öğrencileri`;
+}
+
+function FilterChips({ active }: { active: SchoolLevel | null }) {
+  // Sıra: İlkokul, Ortaokul, Lise, Tümü
+  const items: { label: string; level: SchoolLevel | null }[] = [
+    ...SCHOOL_LEVELS.map((l) => ({ label: l.label, level: l.id })),
+    { label: "Tümü", level: null },
   ];
   return (
-    <nav aria-label="Sınıf filtresi" className="flex flex-wrap gap-2">
-      {items.map(({ label, grade }) => {
-        const selected = grade === active;
+    <nav aria-label="Okul düzeyi filtresi" className="flex flex-wrap gap-2">
+      {items.map(({ label, level }) => {
+        const selected = level === active;
         return (
           <Link
             key={label}
-            href={grade === null ? "/liderlik" : `/liderlik?sinif=${grade}`}
+            href={level === null ? "/liderlik" : `/liderlik?seviye=${level}`}
             aria-current={selected ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${focusRing} ${
               selected
@@ -50,29 +57,30 @@ function FilterChips({ active }: { active: number | null }) {
 
 function MyCard({
   me,
-  grade,
+  level,
   viewerGrade,
   participants,
 }: {
   me: MyStanding;
-  grade: number | null;
+  level: SchoolLevel | null;
   viewerGrade: number;
   participants: number;
 }) {
-  const scope = grade === null ? "tüm sınıflar içinde" : `${grade}. sınıflar içinde`;
+  const scope = `${scopeLabel(level)} içinde`;
   const box = "pf-card rounded-2xl border p-5 backdrop-blur-sm";
 
-  if (me.status === "other_grade") {
+  if (me.status === "other_level") {
+    const myLevel = levelInfo(schoolLevelOf(viewerGrade));
     return (
       <section className={`${box} border-white/15 bg-white/5`} aria-labelledby="sira-baslik">
         <h2 id="sira-baslik" className="text-sm font-medium text-zinc-200">
           Senin sıran
         </h2>
         <p className="mt-1 text-sm text-zinc-100">
-          Sen {viewerGrade}. sınıftasın, bu liste {grade}. sınıfları gösteriyor.
+          Sen {viewerGrade}. sınıftasın ({myLevel.label}), bu liste {scopeLabel(level)}ni gösteriyor.
         </p>
-        <Link href={`/liderlik?sinif=${viewerGrade}`} className={`mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-amber-200 underline-offset-4 hover:underline ${focusRing}`}>
-          {viewerGrade}. sınıf listesinde sıramı göster →
+        <Link href={`/liderlik?seviye=${myLevel.id}`} className={`mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-amber-200 underline-offset-4 hover:underline ${focusRing}`}>
+          {myLevel.label} listesinde sıramı göster →
         </Link>
       </section>
     );
@@ -86,12 +94,6 @@ function MyCard({
         </h2>
         <p className="mt-1 text-base font-semibold">Bu hafta henüz puanın yok</p>
         <p className="mt-1 text-sm text-zinc-200">Bir çalışmayı bitirip testi çözdüğünde uydun puan getirir ve listeye girersin.</p>
-        <Link
-          href="/panel"
-          className={`mt-4 flex min-h-12 items-center justify-center pf-btn rounded-xl bg-amber-500 px-5 text-base font-semibold text-zinc-950 shadow-lg shadow-amber-500/30 transition-colors hover:bg-amber-400 sm:inline-flex ${focusRing}`}
-        >
-          ▶ Çalışmaya başla
-        </Link>
       </section>
     );
   }
@@ -123,10 +125,10 @@ function MyCard({
   );
 }
 
-function Row({ entry, grade }: { entry: LeaderboardEntry; grade: number | null }) {
+function Row({ entry, level }: { entry: LeaderboardEntry; level: SchoolLevel | null }) {
   const medal = MEDALS[entry.rank];
   // Kendi satırın kendi gezegenine, diğerleri salt okunur gezegen sayfasına gider
-  const href = entry.isMe ? "/gezegen" : `/gezegen/${entry.userId}${grade !== null ? `?sinif=${grade}` : ""}`;
+  const href = entry.isMe ? "/gezegen" : `/gezegen/${entry.userId}${level !== null ? `?seviye=${level}` : ""}`;
 
   return (
     <li>
@@ -176,8 +178,8 @@ function Row({ entry, grade }: { entry: LeaderboardEntry; grade: number | null }
 async function LeaderboardContent({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const user = await requireUser();
   const query = await searchParams;
-  const grade = parseGradeFilter(query.sinif);
-  const board = await getLeaderboard(user, grade);
+  const level = parseLevelFilter(query.seviye);
+  const board = await getLeaderboard(user, level);
 
   return (
     <>
@@ -190,8 +192,8 @@ async function LeaderboardContent({ searchParams }: { searchParams: Promise<{ [k
       </header>
 
       <div className="space-y-4">
-        <FilterChips active={grade} />
-        <MyCard me={board.me} grade={grade} viewerGrade={user.grade} participants={board.participants} />
+        <FilterChips active={level} />
+        <MyCard me={board.me} level={level} viewerGrade={user.grade} participants={board.participants} />
 
         {board.entries.length === 0 ? (
           <section className="pf-card rounded-2xl border border-white/15 bg-white/5 p-8 text-center backdrop-blur-sm" aria-labelledby="bos-baslik">
@@ -199,7 +201,7 @@ async function LeaderboardContent({ searchParams }: { searchParams: Promise<{ [k
               🪐
             </div>
             <h2 id="bos-baslik" className="mt-3 text-lg font-bold">
-              {grade === null ? "Bu hafta henüz kimse puan kazanmadı" : `Bu hafta ${grade}. sınıflardan kimse puan kazanmadı`}
+              {level === null ? "Bu hafta henüz kimse puan kazanmadı" : `Bu hafta ${scopeLabel(level)} arasından kimse puan kazanmadı`}
             </h2>
             <p className="mt-1 text-sm text-zinc-200">İlk uyduyu kazanan listenin başına geçer. Bu sıra senin olabilir!</p>
           </section>
@@ -212,14 +214,14 @@ async function LeaderboardContent({ searchParams }: { searchParams: Promise<{ [k
             </h2>
             <ol className="space-y-2">
               {board.entries.map((entry) => (
-                <Row key={entry.userId} entry={entry} grade={grade} />
+                <Row key={entry.userId} entry={entry} level={level} />
               ))}
               {board.myEntry && (
                 <>
                   <li aria-hidden="true" className="py-1 text-center text-zinc-400">
                     ⋯
                   </li>
-                  <Row entry={board.myEntry} grade={grade} />
+                  <Row entry={board.myEntry} level={level} />
                 </>
               )}
             </ol>

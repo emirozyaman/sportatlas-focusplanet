@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Planet } from "@/components/planet";
 import { Starfield } from "@/components/starfield";
 import { getPublicPlanet } from "@/lib/leaderboard";
-import { parseGradeFilter } from "@/lib/leaderboard-rules";
+import { parseLevelFilter } from "@/lib/school";
 import { requireUser } from "@/lib/session";
 
 // Sayfa başlığına öğrencinin adı konmaz: başlık sabit kalır
@@ -30,8 +30,8 @@ async function OtherPlanetContent({ params, searchParams }: { params: Params; se
 
   const { planet, week } = data;
   const empty = planet.domes.length === 0;
-  const grade = parseGradeFilter(query.sinif);
-  const backHref = grade !== null ? `/liderlik?sinif=${grade}` : "/liderlik";
+  const level = parseLevelFilter(query.seviye);
+  const backHref = level !== null ? `/liderlik?seviye=${level}` : "/liderlik";
 
   return (
     <>

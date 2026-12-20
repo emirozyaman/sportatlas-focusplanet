@@ -21,7 +21,7 @@ Bu hesap `npm run db:seed-demo` komutuyla oluşturulur (aşağıdaki kurulum ad�
 
 ## Problem ve Çözüm
 
-Lise öğrencilerinin düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Focus Planet, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk yüzdesi** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir uyduya dönüşür; öğrenciler haftalık liderlik tablosunda yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
+İlkokul, ortaokul ve lise öğrencilerinin (1-12. sınıf) düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Focus Planet, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk yüzdesi** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir uyduya dönüşür; öğrenciler haftalık liderlik tablosunda (İlkokul, Ortaokul, Lise veya Tümü) yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
 
 ## Agentic Mimari
 
@@ -29,7 +29,7 @@ Uygulama tek bir prompt ile metin döndürmez: yapay zekâ çağrısı, sunucuda
 
 - **Kullanılan LLM Sağlayıcı / Model:** [OpenRouter](https://openrouter.ai) (OpenAI uyumlu API) üzerinden ücretsiz modeller. Önce `z-ai/glm-5.3:free` denenir; hata verir ya da yanıt vermezse sırayla `nvidia/nemotron-3.5-super-vl:free` ve `google/gemma-4-26b-a4b-it:free` yedek olarak kullanılır. Model listesi `.env` içinde `OPENROUTER_MODELS` ile değiştirilebilir. Çağrı yalnızca sunucuda yapılır, API anahtarı tarayıcıya gitmez.
 - **Agent Araçları (Tools):** Modele function-calling ile araç verilmedi. Akışın "araçları" sunucu tarafındaki şu adımlardır:
-  - **Soru üretici (prompt + yapılandırılmış çıktı):** Ders, serbest konu ve sınıf seviyesiyle MEB müfredatına uygun, kolaydan zora (3 kolay, 4 orta, 3 zor) 10 soru ister. Cevap **JSON Schema** ile biçimlendirilir.
+  - **Soru üretici (prompt + yapılandırılmış çıktı):** Ders, serbest konu ve sınıf seviyesiyle (ilkokul, ortaokul veya lise) MEB müfredatına uygun, kolaydan zora (3 kolay, 4 orta, 3 zor) 10 soru ister. Cevap **JSON Schema** ile biçimlendirilir.
   - **Doğrulayıcı (`parseQuestions`):** Gelen cevabı katı kurallarla kontrol eder: tam 10 soru, her soruda tam 4 farklı şık, geçerli doğru şık numarası, açıklama var mı, tekrar eden soru yok, "Hepsi/Hiçbiri" gibi şıklar yok.
   - **Geri bildirimli yeniden deneme ve yedek modeller:** Cevap geçersizse nedeni modele söylenerek yeniden denenir; model hata verir ya da 60 saniye içinde yanıt vermezse sıradaki modele geçilir. Toplam bekleme en fazla 2 dakikadır; yine olmazsa öğrenciye anlaşılır bir hata gösterilir.
   - **Şık karıştırıcı:** Doğru şık hep aynı yere düşmesin diye şıklar sunucuda karıştırılır.

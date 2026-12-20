@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { signup } from "@/app/actions/auth";
 import { buttonClass, Field, FormMessage, inputClass } from "@/components/form-ui";
 import { textField, withNetworkGuard } from "@/lib/network-guard";
+import { SCHOOL_LEVELS } from "@/lib/school";
 import type { AuthFormState } from "@/lib/validation";
 
 // İnternet kesilirse hata sayfası yerine formda mesaj göster (yazılanlar korunur, şifre hariç)
@@ -64,10 +65,15 @@ export function SignupForm() {
           <option value="" disabled>
             Seç...
           </option>
-          {[9, 10, 11, 12].map((g) => (
-            <option key={g} value={g}>
-              {g}. sınıf
-            </option>
+          {/* Sınıflar okul düzeyine göre gruplanır: İlkokul (1-4), Ortaokul (5-8), Lise (9-12) */}
+          {SCHOOL_LEVELS.map((level) => (
+            <optgroup key={level.id} label={level.label}>
+              {level.grades.map((g) => (
+                <option key={g} value={g}>
+                  {g}. sınıf
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </Field>

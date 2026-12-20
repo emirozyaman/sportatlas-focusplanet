@@ -7,7 +7,7 @@ import { DOME_RADIUS, LARGE_FROM_SCORE, MEDIUM_FROM_SCORE, type DomeSize } from 
 import { getPlanet } from "@/lib/planet";
 import { MIN_DOME_MINUTES } from "@/lib/study-rules";
 import { requireUser } from "@/lib/session";
-import { SUBJECTS, subjectStyle } from "@/lib/subjects";
+import { subjectsForGrade, subjectStyle } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "Gezegenim | Focus Planet" };
 
@@ -42,6 +42,8 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
   const requested = query.yeni;
   const newDomeId = typeof requested === "string" && planet.domes.some((d) => d.id === requested) ? requested : undefined;
   const empty = planet.domes.length === 0;
+  // Rehberde öğrencinin sınıfındaki dersler + (sınıf değiştiyse) eski uydulardaki dersler görünür
+  const legendSubjects = [...new Set<string>([...subjectsForGrade(user.grade), ...planet.domes.map((d) => d.subject)])];
 
   return (
     <>
@@ -107,7 +109,7 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
         <div>
           <h2 className="mb-3 text-sm font-semibold text-zinc-200">Uydu rengi (derse göre)</h2>
           <ul className="grid grid-cols-1 gap-2 text-sm min-[420px]:grid-cols-2">
-            {SUBJECTS.map((subject) => {
+            {legendSubjects.map((subject) => {
               const { emoji, color } = subjectStyle(subject);
               return (
                 <li key={subject} className="flex items-center gap-2">

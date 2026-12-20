@@ -129,7 +129,7 @@ async function Dashboard() {
           demoBonusMinutes={isDemoMode() ? DEMO_BONUS_MINUTES : undefined}
         />
       ) : (
-        <StartSessionForm />
+        <StartSessionForm grade={user.grade} />
       )}
 
       {recent.length > 0 && (
