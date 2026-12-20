@@ -21,7 +21,7 @@ Bu hesap `npm run db:seed-demo` komutuyla oluşturulur (aşağıdaki kurulum ad�
 
 ## Problem ve Çözüm
 
-İlkokul, ortaokul ve lise öğrencilerinin (1-12. sınıf) düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Focus Planet, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk yüzdesi** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir uyduya dönüşür; öğrenciler haftalık liderlik tablosunda (İlkokul, Ortaokul, Lise veya Tümü) yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
+İlkokul, ortaokul ve lise öğrencilerinin (1-12. sınıf) düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Focus Planet, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk yüzdesi** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir uyduya dönüşür; toplam puan arttıkça gezegen için yeni dokular (Okyanus, Orman, Buz, Lav, Nebula) ve halkalar açılır, öğrenci gezegenini bunlarla kişiselleştirir; öğrenciler haftalık liderlik tablosunda (İlkokul, Ortaokul, Lise veya Tümü) yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
 
 ## Agentic Mimari
 
@@ -61,6 +61,8 @@ npm run build
 PORT=3000 pm2 start npm --name calisma-gezegeni -- start
 pm2 save
 ```
+
+Güncelleme (yeni sürüm çekildiğinde): `git pull && npm install && npx prisma migrate deploy && npm run build && pm2 restart calisma-gezegeni`. `migrate deploy` adımı atlanmamalı: yeni özellikler (ör. gezegen kişiselleştirme) veritabanına yeni alanlar ekler.
 
 Nginx (`/etc/nginx/sites-available/...`) örnek ayarı. Başlıkların hepsi gereklidir: giriş sınırlayıcı gerçek IP'yi `X-Real-IP`'den okur, sunucu işlemleri (Server Actions) `Host` / `X-Forwarded-Host` ile köken kontrolü yapar, çerezin `Secure` olup olmayacağı `X-Forwarded-Proto`'dan anlaşılır:
 

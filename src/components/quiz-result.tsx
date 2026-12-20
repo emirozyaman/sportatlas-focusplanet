@@ -86,12 +86,27 @@ export function QuizResultView({ result }: { result: QuizResult }) {
         <div className="relative overflow-hidden rounded-2xl py-5">
           <Starfield />
           <div className="relative mx-auto w-full max-w-xs">
-            <Planet domes={result.planet} newDomeId={result.domeId} />
+            <Planet domes={result.planet} look={result.look} newDomeId={result.domeId} />
           </div>
         </div>
         <p className="mt-4 text-center text-sm text-zinc-300">
           Toplam {result.planet.length} uydu. Yeni uydun gezegeninin yörüngesine yerleşti!
         </p>
+        {/* Bu testin puanıyla yeni bir doku ya da halka açıldıysa haber ver */}
+        {result.unlocked.length > 0 && (
+          <div role="status" className="pf-card-sm mt-4 rounded-xl border border-amber-300/50 bg-amber-400/10 p-4 text-center">
+            <p className="text-base font-bold text-amber-100">🔓 Yeni kilit açıldı!</p>
+            <p className="mt-1 text-sm text-zinc-100">
+              {result.unlocked.map((u) => (u.kind === "doku" ? `${u.label} dokusu` : u.label)).join(", ")} artık senin.
+            </p>
+            <Link
+              href="/gezegen#kisisellestir"
+              className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-amber-200 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              🎨 Gezegenimi kişiselleştir →
+            </Link>
+          </div>
+        )}
         <Link
           href={`/gezegen?yeni=${result.domeId}`}
           className="mt-4 flex min-h-12 items-center justify-center pf-btn pf-btn-ghost rounded-xl border border-amber-300/40 px-4 text-base font-semibold text-amber-100 transition-colors hover:bg-amber-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"

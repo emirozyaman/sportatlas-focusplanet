@@ -69,7 +69,7 @@ async function OtherPlanetContent({ params, searchParams }: { params: Params; se
       </header>
 
       <div className="mt-6">
-        <Planet domes={planet.domes} interactive />
+        <Planet domes={planet.domes} look={planet.look} interactive />
       </div>
 
       {empty && (

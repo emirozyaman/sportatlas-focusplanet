@@ -377,6 +377,20 @@ body {
   animation: pf-halo 6s ease-in-out infinite;
 }
 
+/* Kristal halkadaki parıltılar */
+@keyframes pf-ring-sparkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.pf-ring-sparkle {
+  animation: pf-ring-sparkle 2.4s ease-in-out infinite;
+}
+
 /* Boş gezegende "ilk kubben buraya gelecek" işareti */
 @keyframes pf-ghost {
   0%,
@@ -478,6 +492,7 @@ body {
   .pf-orbit,
   .pf-orbit-counter,
   .pf-halo,
+  .pf-ring-sparkle,
   .pf-ghost,
   .pf-fade,
   .pf-shoot {

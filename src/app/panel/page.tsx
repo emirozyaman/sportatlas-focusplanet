@@ -164,7 +164,7 @@ async function Dashboard() {
         >
           <Starfield />
           <div className="relative mx-auto w-full max-w-xs">
-            <Planet domes={planet.domes} />
+            <Planet domes={planet.domes} look={planet.look} />
           </div>
         </Link>
         {planet.domes.length === 0 ? (

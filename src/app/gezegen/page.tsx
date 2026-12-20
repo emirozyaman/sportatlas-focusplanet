@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Planet } from "@/components/planet";
+import { PlanetCustomizer } from "@/components/planet-customizer";
 import { Starfield } from "@/components/starfield";
 import { DOME_RADIUS, LARGE_FROM_SCORE, MEDIUM_FROM_SCORE, type DomeSize } from "@/lib/dome-rules";
 import { getPlanet } from "@/lib/planet";
@@ -62,7 +63,7 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
       </header>
 
       <div className="mt-6">
-        <Planet key={newDomeId ?? "gezegen"} domes={planet.domes} newDomeId={newDomeId} interactive />
+        <Planet key={newDomeId ?? "gezegen"} domes={planet.domes} look={planet.look} newDomeId={newDomeId} interactive />
       </div>
 
       {empty ? (
@@ -95,6 +96,9 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
           </Link>
         </div>
       )}
+
+      {/* Doku ve halka seçimi (puanla açılır) */}
+      <PlanetCustomizer domes={planet.domes} look={planet.look} totalScore={planet.totalScore} />
 
       {/* Uydu boyutları ve ders renkleri: gezegeni okumak için küçük bir rehber */}
       <section className="pf-card mt-8 grid gap-6 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm sm:grid-cols-2" aria-label="Rehber">

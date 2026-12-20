@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import { DOME_RADIUS, DOME_SIZE_LABELS } from "@/lib/dome-rules";
 import type { PlanetDome } from "@/lib/planet";
+import { DEFAULT_LOOK, skinOf, type PlanetLook, type RingId } from "@/lib/planet-look";
 import { subjectStyle } from "@/lib/subjects";
 
 const scoreFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
@@ -63,11 +64,13 @@ type Anchor = { x: number; y: number; r: number };
 
 type Props = {
   domes: PlanetDome[];
+  look?: PlanetLook; // seçilen doku ve halka (kişiselleştirme)
   newDomeId?: string; // yeni kazanılan uydu: pop animasyonu ve parıltılarla belirir
   interactive?: boolean; // true: uydular üzerine gelince/tıklayınca detay kartı çıkar
+  alwaysColored?: boolean; // true: uydusu olmayan gezegen de gri değil, seçilen dokuyla çizilir (önizleme için)
 };
 
-export function Planet({ domes, newDomeId, interactive = false }: Props) {
+export function Planet({ domes, look = DEFAULT_LOOK, newDomeId, interactive = false, alwaysColored = false }: Props) {
   const uid = useId().replace(/:/g, "");
   const [selectedId, setSelectedId] = useState<string | null>(
     newDomeId && domes.some((d) => d.id === newDomeId) ? newDomeId : null,
@@ -78,6 +81,9 @@ export function Planet({ domes, newDomeId, interactive = false }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
 
   const empty = domes.length === 0;
+  // Uydusu olmayan gezegen "henüz canlanmamış" gibi gri görünür
+  const dim = empty && !alwaysColored;
+  const skin = skinOf(look.skin);
   const activeId = hoverId ?? selectedId;
   const active = domes.find((d) => d.id === activeId) ?? null;
   const colors = [...new Set(domes.map((d) => subjectStyle(d.subject).color))];
@@ -139,7 +145,7 @@ export function Planet({ domes, newDomeId, interactive = false }: Props) {
         >
           <defs>
             <radialGradient id={id("planet")} cx="0.34" cy="0.3" r="0.85">
-              {empty ? (
+              {dim ? (
                 <>
                   <stop offset="0" stopColor="#8a8478" />
                   <stop offset="0.3" stopColor="#57524a" />
@@ -148,10 +154,10 @@ export function Planet({ domes, newDomeId, interactive = false }: Props) {
                 </>
               ) : (
                 <>
-                  <stop offset="0" stopColor="#fde68a" />
-                  <stop offset="0.25" stopColor="#d97706" />
-                  <stop offset="0.62" stopColor="#92400e" />
-                  <stop offset="1" stopColor="#2b1203" />
+                  <stop offset="0" stopColor={skin.stops[0]} />
+                  <stop offset="0.25" stopColor={skin.stops[1]} />
+                  <stop offset="0.62" stopColor={skin.stops[2]} />
+                  <stop offset="1" stopColor={skin.stops[3]} />
                 </>
               )}
             </radialGradient>
@@ -160,8 +166,8 @@ export function Planet({ domes, newDomeId, interactive = false }: Props) {
               <stop offset="1" stopColor="#0a0602" stopOpacity="0.7" />
             </radialGradient>
             <radialGradient id={id("halo")}>
-              <stop offset="0.76" stopColor={empty ? "#78716c" : "#fbbf24"} stopOpacity={empty ? 0.18 : 0.5} />
-              <stop offset="1" stopColor={empty ? "#78716c" : "#fbbf24"} stopOpacity="0" />
+              <stop offset="0.76" stopColor={dim ? "#78716c" : skin.halo} stopOpacity={dim ? 0.18 : 0.5} />
+              <stop offset="1" stopColor={dim ? "#78716c" : skin.halo} stopOpacity="0" />
             </radialGradient>
             <clipPath id={id("clip")}>
               <circle cx="50" cy="50" r="50" />
@@ -178,21 +184,27 @@ export function Planet({ domes, newDomeId, interactive = false }: Props) {
           {/* Atmosfer parıltısı */}
           <circle cx="50" cy="50" r="65" fill={`url(#${id("halo")})`} className="pf-halo" />
 
+          {/* Halkanın arka yarısı gezegenin arkasında kalır */}
+          {!dim && <PlanetRing ring={look.ring} color={skin.ring} uid={uid} part="back" />}
+
           {/* Gezegenin kendisi */}
           <circle cx="50" cy="50" r="50" fill={`url(#${id("planet")})`} />
           <g clipPath={`url(#${id("clip")})`} aria-hidden="true">
-            <ellipse cx="50" cy="30" rx="75" ry="7" fill="#fef3c7" opacity={empty ? 0.05 : 0.09} transform="rotate(-18 50 50)" />
-            <ellipse cx="50" cy="62" rx="75" ry="5" fill="#fef3c7" opacity={empty ? 0.04 : 0.07} transform="rotate(-18 50 50)" />
-            <ellipse cx="50" cy="80" rx="75" ry="9" fill="#fef3c7" opacity={empty ? 0.04 : 0.06} transform="rotate(-18 50 50)" />
+            <ellipse cx="50" cy="30" rx="75" ry="7" fill={dim ? "#fef3c7" : skin.stripe} opacity={dim ? 0.05 : 0.09} transform="rotate(-18 50 50)" />
+            <ellipse cx="50" cy="62" rx="75" ry="5" fill={dim ? "#fef3c7" : skin.stripe} opacity={dim ? 0.04 : 0.07} transform="rotate(-18 50 50)" />
+            <ellipse cx="50" cy="80" rx="75" ry="9" fill={dim ? "#fef3c7" : skin.stripe} opacity={dim ? 0.04 : 0.06} transform="rotate(-18 50 50)" />
             {CRATERS.map((c, i) => (
               <g key={i}>
-                <circle cx={c.x} cy={c.y} r={c.r} fill="#2a1603" opacity={empty ? 0.35 : 0.22} />
+                <circle cx={c.x} cy={c.y} r={c.r} fill={dim ? "#2a1603" : skin.crater} opacity={dim ? 0.35 : 0.22} />
                 <circle cx={c.x - c.r * 0.12} cy={c.y - c.r * 0.12} r={c.r} fill="none" stroke="#fff" strokeOpacity="0.1" strokeWidth="0.5" />
               </g>
             ))}
             <circle cx="50" cy="50" r="50" fill={`url(#${id("shade")})`} />
           </g>
-          <circle cx="50" cy="50" r="49.7" fill="none" stroke="#fff" strokeOpacity={empty ? 0.08 : 0.16} strokeWidth="0.7" />
+          <circle cx="50" cy="50" r="49.7" fill="none" stroke="#fff" strokeOpacity={dim ? 0.08 : 0.16} strokeWidth="0.7" />
+
+          {/* Halkanın ön yarısı gezegenin önünden geçer */}
+          {!dim && <PlanetRing ring={look.ring} color={skin.ring} uid={uid} part="front" />}
 
           {/* Boş gezegen: ilk yörünge ve "ilk uydun buraya" işareti (yörüngenin en üstünde) */}
           {empty && (
@@ -442,5 +454,98 @@ function Stat({ label, value }: { label: string; value: string }) {
       <dt className="text-xs text-zinc-300">{label}</dt>
       <dd className="font-semibold tabular-nums">{value}</dd>
     </div>
+  );
+}
+
+// ---- Halka ----
+// Gezegenle aynı eğimde (-18°) duran elipsler. İki parça halinde çizilir: "back" gezegenden ÖNCE çizilir
+// (gezegenin arkasında kalır), "front" gezegenden SONRA çizilir ama sadece alt yarısı görünür (önden geçer).
+const RING_TILT = -18;
+const RING_FLATNESS = 0.19; // elipsin yüksekliği = genişliği x 0.19 (yandan bakış)
+const RING_BANDS: Record<Exclude<RingId, "yok">, { rx: number; width: number; opacity: number }[]> = {
+  ince: [
+    { rx: 63, width: 0.6, opacity: 0.45 },
+    { rx: 68, width: 2.2, opacity: 0.8 },
+  ],
+  genis: [
+    { rx: 59, width: 3.2, opacity: 0.4 },
+    { rx: 65.5, width: 4.2, opacity: 0.75 },
+    { rx: 72, width: 2, opacity: 0.5 },
+  ],
+  kristal: [
+    { rx: 60, width: 2.6, opacity: 0.55 },
+    { rx: 66.5, width: 4.6, opacity: 0.9 },
+    { rx: 72.5, width: 1.4, opacity: 0.6 },
+  ],
+};
+// Kristal halkadaki parıltıların halka üzerindeki açıları
+const CRYSTAL_SPARKLES = [0.3, 1.1, 1.9, 2.6, 3.5, 4.4, 5.2, 5.9];
+
+export function PlanetRing({ ring, color, uid, part }: { ring: RingId; color: string; uid: string; part: "back" | "front" }) {
+  if (ring === "yok") return null;
+  const bands = RING_BANDS[ring];
+  const clipId = `${uid}-ring-front`;
+  const gradientId = `${uid}-ring-crystal`;
+  const stroke = ring === "kristal" ? `url(#${gradientId})` : color;
+
+  return (
+    <g transform={`rotate(${RING_TILT} 50 50)`} aria-hidden="true" style={{ pointerEvents: "none" }}>
+      <defs>
+        {part === "front" && (
+          <clipPath id={clipId}>
+            <rect x="-60" y="50" width="220" height="60" />
+          </clipPath>
+        )}
+        {part === "back" && ring === "kristal" && (
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor={color} />
+            <stop offset="0.3" stopColor="#ffffff" />
+            <stop offset="0.5" stopColor="#a5f3fc" />
+            <stop offset="0.75" stopColor="#f0abfc" />
+            <stop offset="1" stopColor={color} />
+          </linearGradient>
+        )}
+      </defs>
+      <g clipPath={part === "front" ? `url(#${clipId})` : undefined}>
+        {bands.map((b) => (
+          <ellipse key={b.rx} cx="50" cy="50" rx={b.rx} ry={b.rx * RING_FLATNESS} fill="none" stroke={stroke} strokeWidth={b.width} strokeOpacity={b.opacity} />
+        ))}
+        {ring === "kristal" &&
+          CRYSTAL_SPARKLES.map((a) => (
+            <circle
+              key={a}
+              cx={Math.round((50 + 66.5 * Math.cos(a)) * 1000) / 1000}
+              cy={Math.round((50 + 66.5 * RING_FLATNESS * Math.sin(a)) * 1000) / 1000}
+              r="1"
+              fill="#fff"
+              className="pf-ring-sparkle"
+              style={{ animationDelay: `${a * 0.4}s` }}
+            />
+          ))}
+      </g>
+    </g>
+  );
+}
+
+// Küçük gezegen resmi (kişiselleştirme seçeneklerinde): doku + halka, uydular yok
+export function MiniPlanet({ look, className }: { look: PlanetLook; className?: string }) {
+  const uid = useId().replace(/:/g, "");
+  const skin = skinOf(look.skin);
+  return (
+    <svg viewBox="-27 -27 154 154" className={className} aria-hidden="true">
+      <defs>
+        <radialGradient id={`${uid}-mini`} cx="0.34" cy="0.3" r="0.85">
+          <stop offset="0" stopColor={skin.stops[0]} />
+          <stop offset="0.25" stopColor={skin.stops[1]} />
+          <stop offset="0.62" stopColor={skin.stops[2]} />
+          <stop offset="1" stopColor={skin.stops[3]} />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="60" fill={skin.halo} opacity="0.14" />
+      <PlanetRing ring={look.ring} color={skin.ring} uid={uid} part="back" />
+      <circle cx="50" cy="50" r="50" fill={`url(#${uid}-mini)`} />
+      <circle cx="50" cy="50" r="49.5" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="1" />
+      <PlanetRing ring={look.ring} color={skin.ring} uid={uid} part="front" />
+    </svg>
   );
 }

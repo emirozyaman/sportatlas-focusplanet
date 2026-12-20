@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { generateQuestions, QuizGenerationError } from "@/lib/openrouter";
 import { isDomeSize, type DomeSize } from "@/lib/dome-rules";
 import { getPlanet, type PlanetDome } from "@/lib/planet";
+import { newlyUnlocked, type PlanetLook, type Unlockable } from "@/lib/planet-look";
 import { hitLimit, LIMITS } from "@/lib/rate-limit";
 import { readStoredQuestions, toPublicQuestions, type Answers, type PublicQuestion } from "@/lib/quiz-format";
 
@@ -28,6 +29,8 @@ export type QuizResult = {
   domeId: string;
   items: ResultItem[];
   planet: PlanetDome[];
+  look: PlanetLook; // gezegenin seçili dokusu ve halkası
+  unlocked: Unlockable[]; // bu testin puanıyla yeni açılan dokular/halkalar
 };
 
 export type QuizPageData =
@@ -120,6 +123,9 @@ export async function getQuizPageData(input: { userId: string; grade: number; se
         domeId: dome.id,
         items: full.map((q, i) => ({ ...q, answer: answers[i] ?? null })),
         planet: planet.domes,
+        look: planet.look,
+        // Bu uydudan önceki toplam ile şimdiki toplam arasında kalan kilitler açılmıştır
+        unlocked: newlyUnlocked(Math.round((planet.totalScore - dome.score) * 100) / 100, planet.totalScore),
       };
     }
     // Gönderilmemişse: SADECE soru ve şıklar (doğru cevap yok)
