@@ -312,7 +312,7 @@ function DomeCard({ dome, isNew, onClose }: { dome: PlanetDome; isNew: boolean; 
 
   return (
     <div
-      className="relative rounded-2xl border p-3.5 shadow-2xl shadow-black/60 backdrop-blur-md"
+      className="pf-card relative rounded-2xl border p-3.5 shadow-2xl shadow-black/60 backdrop-blur-md"
       style={{ borderColor: `${color}aa`, backgroundColor: "#0b0a2af0", backgroundImage: `linear-gradient(${color}26, ${color}26)` }}
     >
       {onClose && (

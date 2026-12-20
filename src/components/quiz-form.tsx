@@ -103,7 +103,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
   return (
     <div>
       {restored && (
-        <p className="mb-4 rounded-xl border border-indigo-400/30 bg-indigo-500/10 px-4 py-3 text-sm text-indigo-100">
+        <p className="pf-card-sm mb-4 rounded-xl border border-indigo-400/30 bg-indigo-500/10 px-4 py-3 text-sm text-indigo-100">
           Daha önce işaretlediğin cevaplar geri getirildi.
         </p>
       )}
@@ -113,7 +113,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
             <fieldset
               id={`soru-${i}`}
               disabled={pending}
-              className="scroll-mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5"
+              className="pf-card scroll-mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5"
             >
               <legend className="sr-only">{i + 1}. soru</legend>
               <p className="font-semibold">
@@ -124,7 +124,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
                 {q.options.map((option, k) => (
                   <label
                     key={k}
-                    className="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-slate-900/60 px-3 py-3 text-sm transition-colors hover:border-white/30 has-[:checked]:border-indigo-400 has-[:checked]:bg-indigo-500/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-300"
+                    className="pf-card-sm flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-slate-900/60 px-3 py-3 text-sm transition-colors hover:border-white/30 has-[:checked]:border-indigo-400 has-[:checked]:bg-indigo-500/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-300"
                   >
                     <input
                       type="radio"
@@ -159,7 +159,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
         </div>
 
         {confirmEmpty && (
-          <div role="alert" className="mb-3 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-100">
+          <div role="alert" className="pf-card-sm mb-3 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-100">
             <p>
               {empty} soruyu boş bıraktın. Boş sorular yanlış sayılır ve gönderdikten sonra değiştiremezsin.
             </p>
@@ -167,7 +167,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
               <a
                 href={`#soru-${firstEmpty}`}
                 onClick={() => setConfirmEmpty(false)}
-                className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-white/20 px-3 font-medium hover:bg-white/10"
+                className="flex min-h-11 flex-1 items-center justify-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-3 font-medium hover:bg-white/10"
               >
                 Sorulara dön
               </a>
@@ -175,7 +175,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
                 type="button"
                 onClick={send}
                 disabled={pending}
-                className="min-h-11 flex-1 rounded-xl bg-amber-500 px-3 font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
+                className="min-h-11 flex-1 pf-btn pf-btn-amber rounded-xl bg-amber-500 px-3 font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
               >
                 Yine de gönder
               </button>
@@ -184,7 +184,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
         )}
 
         {error && (
-          <p role="alert" className="mb-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          <p role="alert" className="pf-card-sm mb-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
             {error}
           </p>
         )}
@@ -193,7 +193,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
           type="button"
           onClick={onSubmit}
           disabled={pending}
-          className="min-h-12 w-full rounded-xl bg-emerald-500 px-4 text-base font-semibold text-slate-950 transition-colors hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-12 w-full pf-btn pf-btn-emerald rounded-xl bg-emerald-500 px-4 text-base font-semibold text-slate-950 transition-colors hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Kontrol ediliyor..." : "Gönder"}
         </button>

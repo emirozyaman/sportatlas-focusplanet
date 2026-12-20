@@ -13,7 +13,7 @@ import { requireUser } from "@/lib/session";
 import { getStudyData, type RecentSession } from "@/lib/study";
 import { MAX_COUNTED_MINUTES, MIN_DOME_MINUTES } from "@/lib/study-rules";
 
-export const metadata: Metadata = { title: "Panelim | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "Panelim | Focus Planet" };
 
 const dateFormat = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "medium",
@@ -36,7 +36,7 @@ function SessionRow({ s }: { s: RecentSession }) {
   const wasCapped = rawMinutes !== null && rawMinutes > MAX_COUNTED_MINUTES;
 
   return (
-    <li className="rounded-xl border border-white/10 bg-white/5 p-4">
+    <li className="pf-card-sm rounded-xl border border-white/10 bg-white/5 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-medium">{s.topic}</p>
@@ -55,7 +55,7 @@ function SessionRow({ s }: { s: RecentSession }) {
       {s.status === "AWAITING_QUIZ" && (
         <Link
           href={`/test/${s.id}`}
-          className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-indigo-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          className="mt-3 flex min-h-11 items-center justify-center pf-btn rounded-xl bg-indigo-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
         >
           Soruları aç →
         </Link>
@@ -72,7 +72,7 @@ function SessionRow({ s }: { s: RecentSession }) {
           </p>
           <Link
             href={`/test/${s.id}`}
-            className="flex min-h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-200 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="flex min-h-11 items-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-200 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300"
           >
             Sonucu gör
           </Link>
@@ -98,7 +98,7 @@ async function Dashboard() {
         <form action={logout}>
           <button
             type="submit"
-            className="min-h-11 shrink-0 rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="min-h-11 shrink-0 pf-btn pf-btn-ghost rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300"
           >
             Çıkış yap
           </button>
@@ -115,7 +115,7 @@ async function Dashboard() {
           <Link
             key={item.href}
             href={item.href}
-            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/15 bg-white/5 px-2 text-sm font-semibold transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 sm:min-h-12 sm:flex-row sm:gap-2"
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 pf-btn pf-btn-ghost rounded-xl border border-white/15 bg-white/5 px-2 text-sm font-semibold transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 sm:min-h-12 sm:flex-row sm:gap-2"
           >
             <span aria-hidden="true">{item.icon}</span> {item.label}
           </Link>
@@ -152,7 +152,7 @@ async function Dashboard() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="gezegen-baslik">
+      <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="gezegen-baslik">
         <h2 id="gezegen-baslik" className="text-center text-lg font-semibold">
           Gezegenim
         </h2>
@@ -179,7 +179,7 @@ async function Dashboard() {
         )}
         <Link
           href="/gezegen"
-          className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-indigo-500 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="mt-4 flex min-h-12 items-center justify-center pf-btn rounded-xl bg-indigo-500 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
         >
           {planet.domes.length === 0 ? "🪐 Gezegenime bak" : "🪐 Gezegenimi aç"}
         </Link>

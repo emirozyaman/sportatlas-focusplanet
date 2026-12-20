@@ -18,10 +18,11 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           textAlign: "center",
           background: "#020617",
           color: "#fff",
-          fontFamily: "system-ui, sans-serif",
+          // Bu sayfa ana düzenin (layout) dışında çalışır; yuvarlak sistem yazı tipi kullanılır
+          fontFamily: 'ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif',
         }}
       >
-        <title>Bir sorun çıktı | Çalışma Gezegeni</title>
+        <title>Bir sorun çıktı | Focus Planet</title>
         <div style={{ fontSize: 56 }} aria-hidden="true">
           🛰️
         </div>

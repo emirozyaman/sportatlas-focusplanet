@@ -9,12 +9,12 @@ import { MIN_DOME_MINUTES } from "@/lib/study-rules";
 import { requireUser } from "@/lib/session";
 import { SUBJECTS, subjectStyle } from "@/lib/subjects";
 
-export const metadata: Metadata = { title: "Gezegenim | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "Gezegenim | Focus Planet" };
 
 const scoreFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
 const primaryButton =
-  "flex min-h-12 w-full items-center justify-center rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 sm:w-auto";
+  "flex min-h-12 w-full items-center justify-center pf-btn rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 sm:w-auto";
 
 function SizeLegendItem({ size, label, hint }: { size: DomeSize; label: string; hint: string }) {
   // Kubbe yarıçaplarıyla orantılı küçük daireler
@@ -64,7 +64,7 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
       </div>
 
       {empty ? (
-        <section className="mx-auto mt-6 max-w-md rounded-2xl border border-white/15 bg-white/5 p-5 text-center backdrop-blur-sm sm:p-6" aria-labelledby="bos-baslik">
+        <section className="pf-card mx-auto mt-6 max-w-md rounded-2xl border border-white/15 bg-white/5 p-5 text-center backdrop-blur-sm sm:p-6" aria-labelledby="bos-baslik">
           <h2 id="bos-baslik" className="text-xl font-bold">
             Gezegenin henüz boş
           </h2>
@@ -95,7 +95,7 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
       )}
 
       {/* Kubbe boyutları ve ders renkleri: gezegeni okumak için küçük bir rehber */}
-      <section className="mt-8 grid gap-6 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm sm:grid-cols-2" aria-label="Rehber">
+      <section className="pf-card mt-8 grid gap-6 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm sm:grid-cols-2" aria-label="Rehber">
         <div>
           <h2 className="mb-3 text-sm font-semibold text-slate-200">Kubbe boyutu (puana göre)</h2>
           <ul className="space-y-1">

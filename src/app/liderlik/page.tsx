@@ -7,7 +7,7 @@ import { getLeaderboard, type LeaderboardEntry, type MyStanding } from "@/lib/le
 import { GRADES, LEADERBOARD_SIZE, parseGradeFilter } from "@/lib/leaderboard-rules";
 import { requireUser } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Haftalık Liderlik | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "Haftalık Liderlik | Focus Planet" };
 
 const scoreFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
@@ -60,7 +60,7 @@ function MyCard({
   participants: number;
 }) {
   const scope = grade === null ? "tüm sınıflar içinde" : `${grade}. sınıflar içinde`;
-  const box = "rounded-2xl border p-5 backdrop-blur-sm";
+  const box = "pf-card rounded-2xl border p-5 backdrop-blur-sm";
 
   if (me.status === "other_grade") {
     return (
@@ -88,7 +88,7 @@ function MyCard({
         <p className="mt-1 text-sm text-slate-200">Bir çalışmayı bitirip testi çözdüğünde kubben puan getirir ve listeye girersin.</p>
         <Link
           href="/panel"
-          className={`mt-4 flex min-h-12 items-center justify-center rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition-colors hover:bg-indigo-400 sm:inline-flex ${focusRing}`}
+          className={`mt-4 flex min-h-12 items-center justify-center pf-btn rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition-colors hover:bg-indigo-400 sm:inline-flex ${focusRing}`}
         >
           ▶ Çalışmaya başla
         </Link>
@@ -132,7 +132,7 @@ function Row({ entry, grade }: { entry: LeaderboardEntry; grade: number | null }
     <li>
       <Link
         href={href}
-        className={`flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2 transition-colors hover:bg-white/10 ${focusRing} ${
+        className={`pf-card-sm flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2 transition-colors hover:bg-white/10 ${focusRing} ${
           entry.isMe ? "border-indigo-300/60 bg-indigo-500/20" : (medal?.ring ?? "border-white/10 bg-white/5")
         }`}
       >
@@ -194,7 +194,7 @@ async function LeaderboardContent({ searchParams }: { searchParams: Promise<{ [k
         <MyCard me={board.me} grade={grade} viewerGrade={user.grade} participants={board.participants} />
 
         {board.entries.length === 0 ? (
-          <section className="rounded-2xl border border-white/15 bg-white/5 p-8 text-center backdrop-blur-sm" aria-labelledby="bos-baslik">
+          <section className="pf-card rounded-2xl border border-white/15 bg-white/5 p-8 text-center backdrop-blur-sm" aria-labelledby="bos-baslik">
             <div className="text-5xl" aria-hidden="true">
               🪐
             </div>
@@ -227,7 +227,7 @@ async function LeaderboardContent({ searchParams }: { searchParams: Promise<{ [k
           </section>
         )}
 
-        <aside className="space-y-1 rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-slate-300">
+        <aside className="pf-card-sm space-y-1 rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-slate-300">
           <p>Puan, bu hafta kazandığın kubbelerin puanlarının toplamıdır. Eşit puan, aynı sırayı alır.</p>
           <p>Hafta her Pazartesi 00:00&apos;da (Türkiye saati) sıfırlanır. Listede sadece adın ve soyadının ilk harfi görünür.</p>
           {isDemoMode() && (

@@ -9,7 +9,7 @@ import { getStats } from "@/lib/stats";
 import { formatMinutes } from "@/lib/stats-rules";
 import { MIN_DOME_MINUTES } from "@/lib/study-rules";
 
-export const metadata: Metadata = { title: "İstatistiklerim | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "İstatistiklerim | Focus Planet" };
 
 const scoreFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
@@ -30,7 +30,7 @@ function Tile({
   className?: string;
 }) {
   return (
-    <div className={`rounded-2xl border border-white/10 bg-white/5 p-4 ${className}`}>
+    <div className={`pf-card rounded-2xl border border-white/10 bg-white/5 p-4 ${className}`}>
       <p className="flex items-center gap-2 text-sm text-slate-300">
         <span aria-hidden="true">{icon}</span>
         {label}
@@ -46,7 +46,7 @@ function StreakCard({ current, longest, studiedToday }: { current: number; longe
   return (
     <section
       aria-labelledby="seri-baslik"
-      className={`rounded-2xl border p-5 sm:p-6 ${
+      className={`pf-card rounded-2xl border p-5 sm:p-6 ${
         active ? "border-orange-400/40 bg-gradient-to-br from-orange-500/20 via-rose-500/10 to-transparent" : "border-white/10 bg-white/5"
       }`}
     >
@@ -88,7 +88,7 @@ async function StatsContent({ searchParams }: { searchParams: Promise<{ [key: st
 
   if (!stats.hasData) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center" aria-labelledby="bos-baslik">
+      <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-8 text-center" aria-labelledby="bos-baslik">
         <div className="text-5xl" aria-hidden="true">
           📊
         </div>
@@ -100,7 +100,7 @@ async function StatsContent({ searchParams }: { searchParams: Promise<{ [key: st
         </p>
         <Link
           href="/panel"
-          className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo-500 px-6 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="mt-5 inline-flex min-h-12 items-center justify-center pf-btn rounded-xl bg-indigo-500 px-6 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
         >
           ▶ İlk çalışmamı başlat
         </Link>

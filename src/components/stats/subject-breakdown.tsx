@@ -4,7 +4,7 @@ import { subjectStyle } from "@/lib/subjects";
 // Derslere göre çalışma süresi dağılımı: üstte tek bir renkli şerit, altında her ders için süre ve yüzde.
 export function SubjectBreakdown({ subjects }: { subjects: SubjectShare[] }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="ders-baslik">
+    <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="ders-baslik">
       <h2 id="ders-baslik" className="text-lg font-semibold">
         Derslere göre dağılım
       </h2>

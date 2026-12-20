@@ -1,4 +1,4 @@
-// Çalışma Gezegeni - veritabanı şeması (SQLite)
+// Focus Planet - veritabanı şeması (SQLite)
 // Bağlantı adresi (DATABASE_URL) prisma.config.ts dosyasında okunur.
 
 generator client {

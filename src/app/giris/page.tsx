@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth-ui";
 import { LoginForm } from "@/components/login-form";
 
-export const metadata: Metadata = { title: "Giriş yap | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "Giriş yap | Focus Planet" };
 
 export default function LoginPage() {
   return (

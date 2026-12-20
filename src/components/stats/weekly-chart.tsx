@@ -20,7 +20,7 @@ export function WeeklyChart({ days, total, average }: { days: DayStat[]; total: 
   const max = Math.max(60, ...days.map((d) => d.minutes));
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="hafta-baslik">
+    <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="hafta-baslik">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="hafta-baslik" className="text-lg font-semibold">
           Son 7 gün

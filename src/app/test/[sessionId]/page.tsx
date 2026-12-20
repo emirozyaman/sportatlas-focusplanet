@@ -9,7 +9,7 @@ import { RetryButton } from "@/components/retry-button";
 import { getQuizPageData } from "@/lib/quiz";
 import { requireUser } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Test | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "Test | Focus Planet" };
 
 // Soruları hazırlar veya veritabanından getirir. Yavaş (yapay zeka çağrısı) olabileceği için
 // <Suspense> içinde: bu sırada "Sorular hazırlanıyor..." animasyonu görünür.
@@ -23,7 +23,7 @@ async function QuizContent({ params }: { params: Promise<{ sessionId: string }> 
 
   if (data.kind === "error") {
     return (
-      <section className="rounded-2xl border border-red-400/30 bg-red-500/10 p-6 text-center">
+      <section className="pf-card rounded-2xl border border-red-400/30 bg-red-500/10 p-6 text-center">
         <div className="text-4xl" aria-hidden="true">
           😕
         </div>

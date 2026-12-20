@@ -14,13 +14,13 @@ export default function NotFound() {
       <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
         <Link
           href="/panel"
-          className="flex min-h-12 items-center justify-center rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="flex min-h-12 items-center justify-center pf-btn rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
         >
           Panele dön
         </Link>
         <Link
           href="/liderlik"
-          className="flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-5 text-base font-semibold text-slate-100 transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="flex min-h-12 items-center justify-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-5 text-base font-semibold text-slate-100 transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
         >
           🏆 Liderlik tablosu
         </Link>

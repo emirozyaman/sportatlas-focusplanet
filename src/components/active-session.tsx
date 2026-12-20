@@ -99,7 +99,7 @@ export function ActiveSession({
   }
 
   return (
-    <section className="rounded-2xl border border-indigo-400/30 bg-indigo-500/10 p-5 text-center sm:p-6">
+    <section className="pf-card rounded-2xl border border-indigo-400/30 bg-indigo-500/10 p-5 text-center sm:p-6">
       <p className="text-sm font-medium text-indigo-200">{session.subject}</p>
       <h2 className="mt-1 break-words text-xl font-semibold">{session.topic}</h2>
 
@@ -117,7 +117,7 @@ export function ActiveSession({
         <FormMessage message={state?.message} />
 
         {showWarning ? (
-          <div role="alertdialog" aria-label="Kısa çalışma uyarısı" className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
+          <div role="alertdialog" aria-label="Kısa çalışma uyarısı" className="pf-card-sm rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
             <p className="text-sm text-amber-100">
               Şu ana kadar <strong>{minutesText(state?.minutes ?? 0)}</strong> çalıştın. {MIN_DOME_MINUTES} dakikadan kısa
               çalışmalarda <strong>kubbe verilmez</strong> ve test çözülmez. Yine de bitirmek istiyor musun?
@@ -126,7 +126,7 @@ export function ActiveSession({
               <button
                 type="button"
                 onClick={() => setDismissed(state)}
-                className="min-h-12 flex-1 rounded-xl bg-indigo-500 px-4 font-semibold text-white hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                className="min-h-12 flex-1 pf-btn rounded-xl bg-indigo-500 px-4 font-semibold text-white hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
               >
                 Çalışmaya devam et
               </button>
@@ -135,7 +135,7 @@ export function ActiveSession({
                 <button
                   type="submit"
                   disabled={finishing}
-                  className="min-h-12 w-full rounded-xl border border-white/25 px-4 font-semibold text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:opacity-60"
+                  className="min-h-12 w-full pf-btn pf-btn-ghost rounded-xl border border-white/25 px-4 font-semibold text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:opacity-60"
                 >
                   {finishing ? "Bitiriliyor..." : "Yine de bitir"}
                 </button>
@@ -147,7 +147,7 @@ export function ActiveSession({
             <button
               type="submit"
               disabled={finishing}
-              className="min-h-12 w-full rounded-xl bg-emerald-500 px-4 text-base font-semibold text-white transition-colors hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-12 w-full pf-btn pf-btn-emerald rounded-xl bg-emerald-500 px-4 text-base font-semibold text-white transition-colors hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {finishing ? "Bitiriliyor..." : "■ Bitir"}
             </button>

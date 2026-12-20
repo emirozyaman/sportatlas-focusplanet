@@ -19,7 +19,7 @@ export function StartSessionForm() {
   const values = state?.values ?? {};
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6">
+    <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6">
       <h2 className="text-lg font-semibold">Yeni çalışma başlat</h2>
       <p className="mt-1 text-sm text-slate-300">
         Dersini ve konunu seç, kronometreyi başlat. Kubbe için en az {MIN_DOME_MINUTES} dakika çalışmalısın.

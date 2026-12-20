@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth-ui";
 import { SignupForm } from "@/components/signup-form";
 
-export const metadata: Metadata = { title: "Kayıt ol | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "Kayıt ol | Focus Planet" };
 
 export default function SignupPage() {
   return (

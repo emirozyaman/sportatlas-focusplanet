@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Nunito } from "next/font/google";
 import { OfflineBanner } from "@/components/offline-banner";
 import "./globals.css";
 
-// "latin-ext" Türkçe karakterler (ç, ğ, ı, ö, ş, ü) için gerekli
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Sitenin ana yazı tipi: yuvarlak hatlı, serifsiz (Nunito).
+// "latin-ext" Türkçe karakterler (ç, ğ, ı, İ, ö, ş, ü) için gerekli
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -15,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Çalışma Gezegeni",
+  title: "Focus Planet",
   description: "Ders çalış, kubbe kazan, gezegenini büyüt!",
 };
 
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <OfflineBanner />

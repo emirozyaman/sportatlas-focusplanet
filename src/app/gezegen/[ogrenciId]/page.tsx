@@ -9,7 +9,7 @@ import { parseGradeFilter } from "@/lib/leaderboard-rules";
 import { requireUser } from "@/lib/session";
 
 // Sayfa başlığına öğrencinin adı konmaz: başlık sabit kalır
-export const metadata: Metadata = { title: "Öğrencinin Gezegeni | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "Öğrencinin Gezegeni | Focus Planet" };
 
 const scoreFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const focusRing = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300";
@@ -56,7 +56,7 @@ async function OtherPlanetContent({ params, searchParams }: { params: Params; se
           </p>
         )}
 
-        <p className="mx-auto mt-3 max-w-sm rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100">
+        <p className="pf-card-sm mx-auto mt-3 max-w-sm rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100">
           {week.rank !== null ? (
             <>
               Bu hafta ({week.label}): <span className="font-semibold text-white">{week.rank}. sıra</span> ·{" "}
@@ -73,7 +73,7 @@ async function OtherPlanetContent({ params, searchParams }: { params: Params; se
       </div>
 
       {empty && (
-        <p className="mx-auto mt-6 max-w-sm rounded-2xl border border-white/15 bg-white/5 p-5 text-center text-sm text-slate-200">
+        <p className="pf-card mx-auto mt-6 max-w-sm rounded-2xl border border-white/15 bg-white/5 p-5 text-center text-sm text-slate-200">
           Bu öğrencinin gezegeni henüz boş.
         </p>
       )}
@@ -81,13 +81,13 @@ async function OtherPlanetContent({ params, searchParams }: { params: Params; se
       <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center">
         <Link
           href={backHref}
-          className={`flex min-h-12 items-center justify-center rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition-colors hover:bg-indigo-400 ${focusRing}`}
+          className={`flex min-h-12 items-center justify-center pf-btn rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition-colors hover:bg-indigo-400 ${focusRing}`}
         >
           🏆 Liderlik tablosuna dön
         </Link>
         <Link
           href="/gezegen"
-          className={`flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-5 text-base font-semibold text-slate-100 transition-colors hover:bg-white/10 ${focusRing}`}
+          className={`flex min-h-12 items-center justify-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-5 text-base font-semibold text-slate-100 transition-colors hover:bg-white/10 ${focusRing}`}
         >
           🪐 Kendi gezegenim
         </Link>

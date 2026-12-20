@@ -8,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -22,7 +22,127 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Sitenin tamamında yuvarlak serifsiz yazı tipi (Nunito, layout.tsx'te yüklenir) */
+  font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+}
+
+/* ---------- Ana sayfa başlığı: 3D yazı ---------- */
+/* Harflerin içi soldan sağa siyahtan beyaza geçer (background-clip: text).
+   3D derinlik için text-shadow yerine drop-shadow kullanılır: text-shadow gradyanlı yazıda
+   harflerin üstüne çizilip renk geçişini örterdi. Her drop-shadow bir öncekinin 1 px altına
+   biraz daha koyu bir mor katman ekler; sondaki bulanık gölge ve parıltı yazıyı arka plandan ayırır. */
+.pf-title-3d {
+  background-image: linear-gradient(90deg, #000000 0%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.01em;
+  filter: drop-shadow(0 1px 0 #f3e8ff) drop-shadow(0 1px 0 #d8b4fe) drop-shadow(0 1px 0 #c084fc)
+    drop-shadow(0 1px 0 #a855f7) drop-shadow(0 1px 0 #9333ea) drop-shadow(0 1px 0 #7e22ce)
+    drop-shadow(0 1px 0 #6b21a8) drop-shadow(0 6px 8px rgb(0 0 0 / 0.55))
+    drop-shadow(0 0 18px rgb(192 132 252 / 0.5));
+}
+
+/* Başlıkta "o" harfinin yerine konan gezegen emojisi: gradyandan etkilenmez, kendi renkleriyle görünür */
+.pf-title-emoji {
+  display: inline-block;
+  font-size: 0.78em;
+  /* Emoji karakterinin kapladığı alan görünen gezegenden geniştir; negatif boşluk harflere yaklaştırır */
+  margin: 0 -0.14em;
+  vertical-align: 0.04em;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+/* ---------- 3D düğmeler ---------- */
+/* Düğmenin altında kendi renginin koyusu olan bir "kenar" vardır; düğme kabartma gibi durur.
+   Üzerine gelince hafifçe kalkar, basınca aşağı iner (kenar incelir).
+   box-shadow içinde Tailwind'in odak halkası (--tw-ring-*) korunur: klavyeyle gezinen
+   kullanıcılar odaktaki düğmeyi görmeye devam eder. */
+.pf-btn {
+  --pf-edge: #3730a3; /* varsayılan: mor (indigo) düğmeler */
+  --pf-lift: 4px;
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -2px 0 rgb(0 0 0 / 0.15),
+    0 var(--pf-lift) 0 var(--pf-edge),
+    0 calc(var(--pf-lift) + 4px) 14px -4px rgb(0 0 0 / 0.55);
+  transform: translateY(0);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.pf-btn:hover:not(:disabled) {
+  --pf-lift: 5px;
+  transform: translateY(-1px);
+}
+.pf-btn:active:not(:disabled) {
+  --pf-lift: 1px;
+  transform: translateY(3px);
+}
+.pf-btn:disabled {
+  --pf-lift: 2px;
+}
+/* Renk çeşitleri: kenar, düğmenin kendi renginin koyusu */
+.pf-btn-emerald {
+  --pf-edge: #047857;
+}
+.pf-btn-amber {
+  --pf-edge: #b45309;
+}
+/* Çerçeveli (içi boş) düğmeler: hafif beyaz kenar ve üstten alta solan parlaklık */
+.pf-btn-ghost {
+  --pf-edge: rgb(255 255 255 / 0.14);
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02));
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-btn,
+  .pf-btn:hover,
+  .pf-btn:active {
+    transform: none;
+  }
+}
+
+/* ---------- 3D kutular ---------- */
+/* Kartlar kabarık durur: üst kenarda ince ışık çizgisi, altta koyu bir kenar ve yumuşak gölge.
+   Giriş alanları ise içe gömük durur (yazı yazılan yer "çukur" gibi).
+   Her box-shadow Tailwind'in odak halkasını (--tw-ring-*) korur. */
+/* Büyük kartlar: alttaki kenar 4 katmandan oluşur (yukarıdan aşağı koyulaşan mor), böylece kart
+   kalın bir levha gibi görünür. Üstteki ışık çizgisi ve içteki hafif parlaklık kabartmayı güçlendirir. */
+.pf-card {
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 12px 24px -12px rgb(255 255 255 / 0.08),
+    inset 0 -2px 0 rgb(0 0 0 / 0.35),
+    0 2px 0 rgb(46 30 94 / 0.95),
+    0 4px 0 rgb(36 23 76 / 0.95),
+    0 6px 0 rgb(26 16 58 / 0.95),
+    0 8px 0 rgb(16 10 40 / 0.95),
+    0 14px 18px -6px rgb(0 0 0 / 0.6),
+    0 32px 60px -18px rgb(0 0 0 / 0.85);
+}
+/* Küçük kutular (liste satırları, şıklar, uyarılar): büyük kartların içinde ağır durmasın diye daha ince */
+.pf-card-sm {
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 2px 0 rgb(8 5 28 / 0.55),
+    0 8px 18px -8px rgb(0 0 0 / 0.6);
+}
+.pf-input {
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 2px 5px rgb(0 0 0 / 0.55),
+    inset 0 1px 1px rgb(0 0 0 / 0.4),
+    0 1px 0 rgb(255 255 255 / 0.08);
 }
 
 /* ---------- Gezegen ekranı animasyonları ---------- */

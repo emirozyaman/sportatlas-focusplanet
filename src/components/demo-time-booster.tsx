@@ -18,13 +18,13 @@ export function DemoTimeBooster({ bonusMinutes }: { bonusMinutes: number }) {
   return (
     <aside
       aria-label="Jüri test aracı"
-      className="mt-4 rounded-xl border border-dashed border-amber-400/50 bg-amber-500/10 p-3 text-left sm:fixed sm:bottom-4 sm:right-4 sm:z-40 sm:mt-0 sm:w-56 sm:bg-slate-900/95 sm:shadow-xl"
+      className="pf-card-sm mt-4 rounded-xl border border-dashed border-amber-400/50 bg-amber-500/10 p-3 text-left sm:fixed sm:bottom-4 sm:right-4 sm:z-40 sm:mt-0 sm:w-56 sm:bg-slate-900/95 sm:shadow-xl"
     >
       <form action={action}>
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 w-full rounded-lg bg-amber-400 px-3 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200 disabled:opacity-60"
+          className="min-h-11 w-full pf-btn pf-btn-amber rounded-lg bg-amber-400 px-3 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200 disabled:opacity-60"
         >
           {pending ? "Ekleniyor..." : `+${bonusMinutes} dk ekle`}
         </button>

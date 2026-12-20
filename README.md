@@ -1,4 +1,4 @@
-# Çalışma Gezegeni
+# Focus Planet
 
 - **Takım Adı:** SportAtlas
 - **Takım Numarası:** Group 12
@@ -21,7 +21,7 @@ Bu hesap `npm run db:seed-demo` komutuyla oluşturulur (aşağıdaki kurulum ad�
 
 ## Problem ve Çözüm
 
-Lise öğrencilerinin düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Çalışma Gezegeni, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk yüzdesi** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir uyduya dönüşür; öğrenciler haftalık liderlik tablosunda yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
+Lise öğrencilerinin düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Focus Planet, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk yüzdesi** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir uyduya dönüşür; öğrenciler haftalık liderlik tablosunda yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
 
 ## Agentic Mimari
 

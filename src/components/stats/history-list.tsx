@@ -63,7 +63,7 @@ export function HistoryList({
 }) {
   const href = (p: number) => `/istatistik?sayfa=${p}#gecmis`;
   const linkClass =
-    "flex min-h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-100 transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300";
+    "flex min-h-11 items-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-100 transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300";
   const disabledClass = "flex min-h-11 items-center rounded-xl border border-white/10 px-4 text-sm text-slate-500";
 
   return (
@@ -79,7 +79,7 @@ export function HistoryList({
         {items.map((item) => {
           const { emoji, color } = subjectStyle(item.subject);
           return (
-            <li key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <li key={item.id} className="pf-card-sm rounded-xl border border-white/10 bg-white/5 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs text-slate-400">{item.dateLabel}</p>

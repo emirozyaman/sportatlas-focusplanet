@@ -17,7 +17,7 @@ function headline(accuracy: number) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-white/5 px-3 py-3 text-center">
+    <div className="pf-card-sm rounded-xl bg-white/5 px-3 py-3 text-center">
       <p className="text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
       <p className="mt-0.5 text-xs text-slate-300">{label}</p>
     </div>
@@ -39,7 +39,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
       </header>
 
       {/* Puan ve kubbe */}
-      <section className="rounded-2xl border border-white/10 bg-white/5 p-5 text-center sm:p-6" aria-labelledby="sonuc-baslik">
+      <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 text-center sm:p-6" aria-labelledby="sonuc-baslik">
         <div className="text-5xl" aria-hidden="true">
           {top.emoji}
         </div>
@@ -63,7 +63,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
         </p>
 
         <div
-          className="mt-6 flex items-center justify-center gap-3 rounded-2xl border px-4 py-4"
+          className="pf-card-sm mt-6 flex items-center justify-center gap-3 rounded-2xl border px-4 py-4"
           style={{ borderColor: `${color}66`, background: `${color}14` }}
         >
           <span className="text-4xl" aria-hidden="true">
@@ -79,7 +79,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
       </section>
 
       {/* Gezegen: yeni kubbe parlıyor */}
-      <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="gezegen-baslik">
+      <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="gezegen-baslik">
         <h2 id="gezegen-baslik" className="mb-4 text-center text-lg font-semibold">
           Gezegenin
         </h2>
@@ -94,7 +94,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
         </p>
         <Link
           href={`/gezegen?yeni=${result.domeId}`}
-          className="mt-4 flex min-h-12 items-center justify-center rounded-xl border border-indigo-300/40 px-4 text-base font-semibold text-indigo-100 transition-colors hover:bg-indigo-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="mt-4 flex min-h-12 items-center justify-center pf-btn pf-btn-ghost rounded-xl border border-indigo-300/40 px-4 text-base font-semibold text-indigo-100 transition-colors hover:bg-indigo-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
         >
           🪐 Gezegenimi tam ekranda gör
         </Link>
@@ -115,7 +115,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
                 ? { text: "– Boş bıraktın", className: "bg-slate-500/20 text-slate-200", border: "border-white/10" }
                 : { text: "✗ Yanlış", className: "bg-red-500/15 text-red-200", border: "border-red-400/30" };
             return (
-              <li key={i} className={`rounded-2xl border bg-white/5 p-4 sm:p-5 ${state.border}`}>
+              <li key={i} className={`pf-card rounded-2xl border bg-white/5 p-4 sm:p-5 ${state.border}`}>
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-semibold">
                     <span className="mr-2 text-indigo-300">{i + 1}.</span>
@@ -134,7 +134,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
                         ? "border-red-400/60 bg-red-500/15"
                         : "border-white/10 bg-slate-900/60";
                     return (
-                      <li key={k} className={`flex gap-3 rounded-xl border px-3 py-2.5 text-sm ${style}`}>
+                      <li key={k} className={`pf-card-sm flex gap-3 rounded-xl border px-3 py-2.5 text-sm ${style}`}>
                         <span className="font-bold text-indigo-300">{OPTION_LABELS[k]})</span>
                         <span className="min-w-0 flex-1 break-words">{option}</span>
                         {isRight && <span className="shrink-0 text-xs font-semibold text-emerald-200">✓ Doğru cevap</span>}
@@ -156,7 +156,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
 
       <Link
         href="/panel"
-        className="flex min-h-12 w-full items-center justify-center rounded-xl bg-indigo-500 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+        className="flex min-h-12 w-full items-center justify-center pf-btn rounded-xl bg-indigo-500 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
       >
         Panele dön
       </Link>
