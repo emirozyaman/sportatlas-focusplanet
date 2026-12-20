@@ -27,16 +27,16 @@ Lise öğrencilerinin düzenli ders çalışma alışkanlığı kazanması zordu
 
 Uygulama tek bir prompt ile metin döndürmez: yapay zekâ çağrısı, sunucuda çalışan çok adımlı ve **doğrulamalı** bir akışın içindedir. Bunu dürüstçe belirtelim: bu bir **araç çağıran (tool-calling) ajan, RAG ya da uzun süreli bellekli bir sistem değildir**. Model, kendi başına araç seçmez; kararlar ve doğrulamalar sunucudaki deterministik kod katmanlarında verilir.
 
-- **Kullanılan LLM Sağlayıcı / Model:** Google Gemini, varsayılan model `gemini-3.5-flash-lite`  Çağrı yalnızca sunucuda yapılır, API anahtarı tarayıcıya gitmez.
+- **Kullanılan LLM Sağlayıcı / Model:** [OpenRouter](https://openrouter.ai) (OpenAI uyumlu API) üzerinden ücretsiz modeller. Önce `z-ai/glm-5.3:free` denenir; hata verir ya da yanıt vermezse sırayla `nvidia/nemotron-3.5-super-vl:free` ve `google/gemma-4-26b-a4b-it:free` yedek olarak kullanılır. Model listesi `.env` içinde `OPENROUTER_MODELS` ile değiştirilebilir. Çağrı yalnızca sunucuda yapılır, API anahtarı tarayıcıya gitmez.
 - **Agent Araçları (Tools):** Modele function-calling ile araç verilmedi. Akışın "araçları" sunucu tarafındaki şu adımlardır:
   - **Soru üretici (prompt + yapılandırılmış çıktı):** Ders, serbest konu ve sınıf seviyesiyle MEB müfredatına uygun, kolaydan zora (3 kolay, 4 orta, 3 zor) 10 soru ister. Cevap **JSON Schema** ile biçimlendirilir.
   - **Doğrulayıcı (`parseQuestions`):** Gelen cevabı katı kurallarla kontrol eder: tam 10 soru, her soruda tam 4 farklı şık, geçerli doğru şık numarası, açıklama var mı, tekrar eden soru yok, "Hepsi/Hiçbiri" gibi şıklar yok.
-  - **Geri bildirimli yeniden deneme:** Cevap geçersizse nedeni modele söylenerek bir kez daha denenir; yine olmazsa öğrenciye anlaşılır bir hata gösterilir.
+  - **Geri bildirimli yeniden deneme ve yedek modeller:** Cevap geçersizse nedeni modele söylenerek yeniden denenir; model hata verir ya da 60 saniye içinde yanıt vermezse sıradaki modele geçilir. Toplam bekleme en fazla 2 dakikadır; yine olmazsa öğrenciye anlaşılır bir hata gösterilir.
   - **Şık karıştırıcı:** Doğru şık hep aynı yere düşmesin diye şıklar sunucuda karıştırılır.
   - **Puanlayıcı ve uydu yerleştirici:** Cevaplar sunucuda puanlanır; uydu boyutu belirlenir ve uydu, gezegenin etrafındaki yörüngelerden birine yerleşip yavaşça döner.
 - **Çok Adımlı Akış:**
   1. Öğrenci ders ve serbest konu seçip kronometreyi başlatır -> **sunucu** başlangıç zamanını kaydeder; bitirince süre sunucuda hesaplanır (10 dk altı: uydu yok; 180 dk üstü 180 sayılır).
-  2. Sunucu Gemini'den 10 soruyu üretir -> çıktı doğrulanır (geçersizse geri bildirimle yeniden denenir), şıklar karıştırılır ve veritabanına kaydedilir. Tarayıcıya **yalnızca soru ve şıklar** gider; doğru cevaplar test gönderilene kadar sunucuda kalır.
+  2. Sunucu yapay zekâdan (OpenRouter) 10 soruyu üretir -> çıktı doğrulanır (geçersizse geri bildirimle yeniden denenir), şıklar karıştırılır ve veritabanına kaydedilir. Tarayıcıya **yalnızca soru ve şıklar** gider; doğru cevaplar test gönderilene kadar sunucuda kalır.
   3. Öğrenci cevapları gönderir -> doğruluk sunucuda hesaplanır, **puan = min(dakika, 180) × doğruluk oranı**, uydu boyutu belirlenir (puan < 20 küçük, 20–60 orta, 60 ve üstü büyük) ve uydu gezegenin yörüngesine eklenir; sonuç ve açıklamalar öğrenciye gösterilir.
 
 ## Teknoloji Yığını ve Sunucu Yayını
@@ -53,7 +53,7 @@ Gerekenler: Node.js 22 LTS veya üzeri (en az 20.19), `npm`, PM2 (`npm install -
 
 ```bash
 git clone <repo-adresi> calisma-gezegeni && cd calisma-gezegeni
-cp .env.example .env          # sonra: nano .env  (GEMINI_API_KEY'i yazın)
+nano .env                     # "Ortam değişkenleri" bölümündeki içeriği yapıştırıp OPENROUTER_API_KEY'i yazın
 npm install                   # DİKKAT: --omit=dev kullanmayın; derleme için dev paketleri gerekir
 npx prisma migrate deploy     # veritabanı tablolarını oluşturur
 npm run db:seed-demo          # jüri test hesabını oluşturur (tekrar çalıştırılabilir)
@@ -77,7 +77,7 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 90s;   # soru üretimi birkaç on saniye sürebilir
+        proxy_read_timeout 150s;  # soru üretimi, yedek modellere geçilirse 2 dakikaya kadar sürebilir
     }
 }
 ```
@@ -88,11 +88,33 @@ Yayın notları:
 - `DATABASE_URL="file:./dev.db"` dosyası, uygulamanın başlatıldığı klasörde oluşur. Öğrenci verisi içerdiği için git'e eklenmez; yedeğini alın (SQLite tek dosyadır).
 - Gerçek kullanımda `DEMO_MODE="false"` yapıp uygulamayı `pm2 restart calisma-gezegeni --update-env` ile yeniden başlatın.
 
+### Ortam değişkenleri (`.env`)
+
+Proje klasöründe `.env` adlı bir dosya oluşturup aşağıdakini yapıştırın. Bu dosya git'e eklenmez; API anahtarını kimseyle paylaşmayın.
+
+```bash
+# Veritabanı (SQLite). Dosya proje klasöründe dev.db olarak oluşur.
+DATABASE_URL="file:./dev.db"
+
+# Zorunlu: OpenRouter API anahtarı (https://openrouter.ai/keys adresinden ücretsiz alınır)
+OPENROUTER_API_KEY=""
+
+# İsteğe bağlı: kullanılacak modeller, virgülle ayrılmış sırayla denenir.
+# Boş bırakılırsa: z-ai/glm-5.3:free, nvidia/nemotron-3.5-super-vl:free, google/gemma-4-26b-a4b-it:free
+# OPENROUTER_MODELS="z-ai/glm-5.3:free,nvidia/nemotron-3.5-super-vl:free"
+
+# Jüri test aracını ("+10 dk ekle" düğmesi) açar. Gerçek kullanımda "false" yapın.
+DEMO_MODE="true"
+
+# İsteğe bağlı: oturum çerezinin Secure olup olmayacağını zorlar (normalde otomatik)
+# COOKIE_SECURE="true"
+```
+
 ## Kurulum ve Çalıştırma (Lokal)
 
-1. `.env.example` dosyasını `.env` olarak kopyalayıp gerekli anahtarları girin (en az `GEMINI_API_KEY`; anahtarı https://aistudio.google.com/apikey adresinden alabilirsiniz).
-   - Windows (PowerShell): `copy .env.example .env`
-   - macOS / Linux: `cp .env.example .env`
+1. Proje klasöründe `.env` dosyasını oluşturup yukarıdaki "Ortam değişkenleri" içeriğini yapıştırın ve `OPENROUTER_API_KEY` değerini girin.
+   - Windows (PowerShell): `notepad .env` (dosya yoksa oluşturmayı sorar)
+   - macOS / Linux: `nano .env`
 2. Bağımlılıkları yükleyin ve uygulamayı başlatın (Node.js 22 LTS veya üzeri önerilir, en az 20.19):
    - `npm install`
    - `npx prisma migrate deploy` (veritabanını oluşturur)
@@ -105,7 +127,7 @@ Diğer komutlar: `npm run build` (üretim derlemesi), `npm run start` (derlenmi�
 ## Bilinen Kısıtlar (varsa)
 
 
-- **Tool-calling, RAG ve bellek yoktur** (Agentic Mimari bölümüne bakınız). Soru üretimi genelde birkaç saniye sürer (denemelerde yaklaşık 5 sn); en çok yaklaşık 50 saniye beklenir. Gemini erişilemezse öğrenciye anlaşılır bir hata gösterilir ve çalışma kaybolmaz.
+- **Tool-calling, RAG ve bellek yoktur** (Agentic Mimari bölümüne bakınız). Soru üretimi genelde 15–25 saniye sürer (denemelerde GLM ile yaklaşık 17–20 sn); ilk model yanıt vermezse yedek modellere geçildiği için en çok 2 dakika beklenir. Ücretsiz modeller yoğun saatlerde yavaşlayabilir ya da geçici olarak yanıt vermeyebilir; OpenRouter'ın ücretsiz modellerinde istek sınırları da vardır. Hiçbir model yanıt vermezse öğrenciye anlaşılır bir hata gösterilir ve çalışma kaybolmaz.
 - **Çalışmanın gerçekten yapıldığı doğrulanamaz.** Süre sunucuda ölçülür ve test doğruluğu puana katılır, ancak öğrencinin kronometre açıkken gerçekten çalıştığı bilinemez.
 - **`DEMO_MODE="true"` iken "+10 dk ekle" düğmesi vardır** ve puanları anlamsızlaştırır; yalnızca jüri testi içindir. Gerçek kullanımda kapatılmalıdır.
 - Hız sınırlayıcılar (giriş, kayıt, çalışma başlatma, soru üretimi) **bellekte** tutulur; sunucu yeniden başlayınca sıfırlanır ve yalnızca tek sunucu sürecinde doğru çalışır. IP sınırı için Nginx başlıkları gerekir.
