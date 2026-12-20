@@ -1,19 +1,36 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { GoogleGenAI } from "@google/genai";
 import { OPTION_COUNT, parseQuestions, QUESTION_COUNT, QUIZ_JSON_SCHEMA, type QuizQuestion } from "@/lib/quiz-format";
 
 // Bu dosya SADECE sunucuda çalışır ("server-only"). API anahtarı tarayıcıya asla gitmez.
+// Soru üretimi OpenRouter üzerinden yapılır (OpenAI uyumlu API).
 
 const PLACEHOLDER_KEY = "buraya-kendi-anahtarini-yaz";
-// Tek bir Gemini isteği en fazla bu kadar beklenir. Toplam bekleme de sınırlıdır: Nginx gibi bir
-// ters vekil (reverse proxy) genelde 60 sn'de bağlantıyı keser, öğrenci boş ekrana bakmasın.
-const REQUEST_TIMEOUT_MS = 25_000;
-const TOTAL_BUDGET_MS = 50_000;
-const MIN_ATTEMPT_MS = 8_000; // bundan az süre kaldıysa ikinci denemeye başlama
-// Denendi: gemini-3.5-flash-lite ~4 sn'de 10 geçerli soru üretti. gemini-3.8-flash / 3.5-flash
-// zaman aşımına uğradı, gemini-2.5-flash yeni kullanıcılara kapalı, "gemini-flash-latest" yok (404).
-const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const API_URL = "https://openrouter.ai/api/v1/chat/completions";
+// Tek bir istek en fazla bu kadar beklenir. Ölçüm: ücretsiz Nemotron 10 soruyu ~40 sn'de üretiyor.
+// Toplam bekleme en fazla 2 dakikadır (tüm modeller ve denemeler dahil).
+// DİKKAT (yayında): Nginx gibi bir ters vekil (reverse proxy) varsayılan olarak 60 sn'de bağlantıyı
+// keser; sunucuda proxy_read_timeout değerini en az 150s yapın.
+const REQUEST_TIMEOUT_MS = 60_000;
+const TOTAL_BUDGET_MS = 120_000;
+const MIN_ATTEMPT_MS = 20_000; // bundan az süre kaldıysa yeni denemeye başlama
+// Modeller bu sırayla denenir: ilki hata verirse (kota, zaman aşımı, geçersiz cevap) sıradakine geçilir.
+// Yeni bir yedek model eklemek için listenin sonuna ekle.
+// Ölçümler (10 soru): Nemotron ~40-60 sn, GLM ~17 sn, Gemma test sırasında yoğunluktan (429) cevap vermedi.
+const DEFAULT_MODELS = [
+  "z-ai/glm-5.3:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-26b-a4b-it:free",
+];
+
+// .env içinde OPENROUTER_MODELS="model1,model2" yazılırsa bu listeyi kullanır (isteğe bağlı)
+function getModels(): string[] {
+  const fromEnv = (process.env.OPENROUTER_MODELS || process.env.OPENROUTER_MODEL || "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  return fromEnv.length ? fromEnv : DEFAULT_MODELS;
+}
 
 // Kullanıcıya gösterilecek Türkçe mesajlar.
 // Anahtar/ayar sorunlarının ayrıntısı öğrenciye gösterilmez (sunucu ayarlarını ele vermemek için);
@@ -39,14 +56,12 @@ export class QuizGenerationError extends Error {
   }
 }
 
-let client: GoogleGenAI | undefined;
-function getClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
+function getApiKey(): string {
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey || apiKey === PLACEHOLDER_KEY) {
-    throw new QuizGenerationError("NO_KEY", ".env dosyasında GEMINI_API_KEY ayarlanmamış");
+    throw new QuizGenerationError("NO_KEY", ".env dosyasında OPENROUTER_API_KEY ayarlanmamış");
   }
-  client ??= new GoogleGenAI({ apiKey });
-  return client;
+  return apiKey;
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -88,6 +103,7 @@ function buildPrompt(input: { subject: string; topic: string; grade: number }, p
     "- Türkçe yaz, sade bir dil kullan. Matematiksel ifadeleri LaTeX olmadan düz metinle yaz (örnek: 2^3, kök(9), x^2 + 1).",
     "- explanation: doğru cevabın neden doğru olduğunu 1-2 cümleyle açıkla.",
     "- correctIndex: doğru şıkkın 0 ile 3 arasındaki sırası.",
+    "- Cevap yalnızca şu biçimde bir JSON nesnesi olsun: {\"questions\": [ {\"question\": \"...\", \"options\": [\"...\", \"...\", \"...\", \"...\"], \"explanation\": \"...\", \"correctIndex\": 0}, ... ]}",
     ...(previousProblem
       ? ["", `DİKKAT: Önceki denemende cevap geçersizdi (${previousProblem}). Bu sefer şemaya ve kurallara birebir uy.`]
       : []),
@@ -108,11 +124,52 @@ function shuffleOptions(q: QuizQuestion): QuizQuestion {
   };
 }
 
+// Model bazen JSON'u ```json ... ``` bloğu içinde döndürebilir; onu temizler
+function stripCodeFence(text: string) {
+  return text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+}
+
+// Bir OpenRouter isteği. Hata olursa, HTTP kodunu taşıyan bir hata fırlatır.
+async function requestCompletion(model: string, apiKey: string, system: string, user: string, timeoutMs: number) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      temperature: 0.6,
+      max_tokens: 8000,
+      // Ölçüm: düşünme "low" iken en hızlı ve geçerli sonuç geldi (varsayılan daha yavaş,
+      // tamamen kapalıyken model JSON üretemedi). Desteklemeyen modeller bu ayarı yok sayar.
+      reasoning: { effort: "low" },
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "quiz_questions", schema: QUIZ_JSON_SCHEMA },
+      },
+    }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw Object.assign(new Error(`HTTP ${res.status}: ${body.slice(0, 200)}`), { status: res.status });
+  }
+
+  const data = (await res.json()) as { choices?: { message?: { content?: string | null } }[] };
+  return data.choices?.[0]?.message?.content ?? undefined;
+}
+
 // Hatanın yeniden denemeye değer olup olmadığını ve türünü belirler
 function classifyApiError(error: unknown): { code: QuizErrorCode; retry: boolean } {
   const status = (error as { status?: number }).status;
   const text = String((error as Error)?.message ?? "");
-  if (status === 401 || status === 403 || /API key not valid|API_KEY_INVALID|PERMISSION_DENIED/i.test(text)) {
+  if (status === 401 || status === 403 || /invalid api key|unauthorized|User not found/i.test(text)) {
     return { code: "BAD_KEY", retry: false };
   }
   if (status === 429) return { code: "RATE_LIMIT", retry: true };
@@ -121,49 +178,57 @@ function classifyApiError(error: unknown): { code: QuizErrorCode; retry: boolean
   return { code: "FAILED", retry: true };
 }
 
-// Seçilen ders, konu ve sınıfa göre 10 soru üretir. Geçersiz cevapta bir kez daha dener.
+// Seçilen ders, konu ve sınıfa göre 10 soru üretir.
+// Modeller sırayla denenir. Tek model varsa, o model bir kez daha denenir (eski davranış).
 export async function generateQuestions(input: { subject: string; topic: string; grade: number }): Promise<QuizQuestion[]> {
-  const ai = getClient();
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const apiKey = getApiKey();
+  const models = getModels();
+  const queue = models.length === 1 ? [models[0], models[0]] : models;
 
   let previousProblem: string | undefined;
   let lastError: QuizGenerationError = new QuizGenerationError("FAILED");
   const startedAt = Date.now();
 
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    // Toplam bekleme bütçesi: kalan süre azsa ikinci denemeye hiç girme
+  for (let i = 0; i < queue.length; i++) {
+    const model = queue[i];
+    const nextIsSameModel = queue[i + 1] === model;
+    // Toplam bekleme bütçesi: kalan süre azsa yeni denemeye hiç girme
     const remaining = TOTAL_BUDGET_MS - (Date.now() - startedAt);
-    if (attempt > 1 && remaining < MIN_ATTEMPT_MS) break;
+    if (i > 0 && remaining < MIN_ATTEMPT_MS) break;
     const attemptTimeout = Math.min(REQUEST_TIMEOUT_MS, remaining);
 
     try {
-      const response = await ai.models.generateContent({
+      const content = await requestCompletion(
         model,
-        contents: buildPrompt(input, previousProblem),
-        config: {
-          systemInstruction: systemInstruction(input.subject),
-          responseMimeType: "application/json",
-          responseJsonSchema: QUIZ_JSON_SCHEMA,
-          temperature: 0.6,
-          httpOptions: { timeout: attemptTimeout },
-        },
-      });
+        apiKey,
+        systemInstruction(input.subject),
+        buildPrompt(input, previousProblem),
+        attemptTimeout,
+      );
 
-      const parsed = parseQuestions(response.text);
-      if (parsed.ok) return parsed.questions.map(shuffleOptions);
+      const parsed = parseQuestions(content ? stripCodeFence(content) : content);
+      if (parsed.ok) {
+        if (i > 0) console.info(`[OpenRouter] Sorular ${model} ile üretildi (${i + 1}. deneme).`);
+        return parsed.questions.map(shuffleOptions);
+      }
 
-      // Cevap geldi ama kurallara uymuyor: nedenini loglayıp (ve modele söyleyip) tekrar dene
+      // Cevap geldi ama kurallara uymuyor: nedenini loglayıp (ve sonraki denemeye söyleyip) devam et
       previousProblem = parsed.reason;
       lastError = new QuizGenerationError("FAILED", `Geçersiz cevap: ${parsed.reason}`);
-      console.warn(`[Gemini] ${attempt}. deneme geçersiz cevap verdi: ${parsed.reason}`);
+      console.warn(`[OpenRouter] ${model} geçersiz cevap verdi: ${parsed.reason}`);
     } catch (error) {
-      if (error instanceof QuizGenerationError) throw error;
       const { code, retry } = classifyApiError(error);
       const status = (error as { status?: number }).status;
-      console.warn(`[Gemini] ${attempt}. deneme hata verdi (${status ?? "bağlantı"}): ${String((error as Error).message).slice(0, 200)}`);
-      lastError = new QuizGenerationError(code, `API hatası: ${status ?? "bağlantı"}${code === "BAD_KEY" ? " (anahtar reddedildi; GEMINI_API_KEY'i kontrol et)" : ""}`);
-      if (!retry) throw lastError;
-      await sleep(code === "RATE_LIMIT" ? 3000 : 1000);
+      console.warn(`[OpenRouter] ${model} hata verdi (${status ?? "bağlantı"}): ${String((error as Error).message).slice(0, 200)}`);
+      lastError = new QuizGenerationError(code, `API hatası: ${status ?? "bağlantı"}${code === "BAD_KEY" ? " (anahtar reddedildi; OPENROUTER_API_KEY'i kontrol et)" : ""}`);
+      // Anahtar hatası tüm modelleri etkiler: diğer modelleri denemenin anlamı yok
+      if (code === "BAD_KEY") throw lastError;
+      if (nextIsSameModel) {
+        // Aynı modeli tekrar denemek ancak geçici hatalarda işe yarar
+        if (!retry) throw lastError;
+        await sleep(code === "RATE_LIMIT" ? 3000 : 1000);
+      }
+      // Farklı bir model sıradaysa beklemeden ona geç
     }
   }
 

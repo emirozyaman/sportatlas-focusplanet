@@ -11,7 +11,7 @@ import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Test | Çalışma Gezegeni" };
 
-// Soruları hazırlar veya veritabanından getirir. Yavaş (Gemini çağrısı) olabileceği için
+// Soruları hazırlar veya veritabanından getirir. Yavaş (yapay zeka çağrısı) olabileceği için
 // <Suspense> içinde: bu sırada "Sorular hazırlanıyor..." animasyonu görünür.
 async function QuizContent({ params }: { params: Promise<{ sessionId: string }> }) {
   const user = await requireUser();

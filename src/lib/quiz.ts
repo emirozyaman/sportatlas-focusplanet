@@ -1,7 +1,7 @@
 import "server-only";
 import { io } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { generateQuestions, QuizGenerationError } from "@/lib/gemini";
+import { generateQuestions, QuizGenerationError } from "@/lib/openrouter";
 import { isDomeSize, type DomeSize } from "@/lib/dome-rules";
 import { getPlanet, type PlanetDome } from "@/lib/planet";
 import { hitLimit, LIMITS } from "@/lib/rate-limit";
@@ -40,7 +40,7 @@ export type QuizPageData =
 type GenerationOutcome = { ok: true } | { ok: false; message: string };
 
 // Aynı oturum için aynı anda gelen birden fazla istek (örn. sayfa iki kez açıldı) tek bir
-// Gemini çağrısını paylaşır. Böylece gereksiz API harcaması ve çift soru seti oluşmaz.
+// yapay zeka çağrısını paylaşır. Böylece gereksiz API harcaması ve çift soru seti oluşmaz.
 const globalForQuiz = globalThis as unknown as { quizInflight?: Map<string, Promise<GenerationOutcome>> };
 const inflight = (globalForQuiz.quizInflight ??= new Map<string, Promise<GenerationOutcome>>());
 
@@ -79,7 +79,7 @@ async function generateAndStore(input: {
 // Dönen veride SADECE soru ve şıklar vardır; doğru cevaplar bu fonksiyondan çıkmaz.
 export async function getQuizPageData(input: { userId: string; grade: number; sessionId: string }): Promise<QuizPageData> {
   // io(): bu satırdan sonrası sayfa önceden hazırlanırken (prerender/prefetch) ÇALIŞMAZ,
-  // sadece gerçek bir istekte çalışır. Aksi halde istemeden Gemini çağrılabilirdi.
+  // sadece gerçek bir istekte çalışır. Aksi halde istemeden yapay zeka çağrılabilirdi.
   await io();
 
   const session = await prisma.studySession.findFirst({
@@ -129,7 +129,7 @@ export async function getQuizPageData(input: { userId: string; grade: number; se
 
   let pending = inflight.get(input.sessionId);
   if (!pending) {
-    // Her soru üretimi Gemini'ye (ücretli/kotalı) gider: sürekli yenileyerek kotayı tüketmeyi sınırla
+    // Her soru üretimi yapay zeka'ye (ücretli/kotalı) gider: sürekli yenileyerek kotayı tüketmeyi sınırla
     const limit = hitLimit("quiz-generation", input.userId, LIMITS.quizGeneration.max, LIMITS.quizGeneration.windowMs);
     if (!limit.allowed) {
       return {
