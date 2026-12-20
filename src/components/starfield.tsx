@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
-// Uzay arka planı: derin lacivert zemin, uzak bulutsular, yıldızlar ve arada geçen bir kayan yıldız.
+// Uzay arka planı (siyah-altın tema): siyaha yakın zemin, uzak altın-amber bulutsular, yıldızlar ve
+// arada geçen bir kayan yıldız.
 // Sunucuda üretilir, JavaScript gerektirmez. Yıldız konumları sabit bir tohumdan üretildiği için
 // her açılışta aynı gökyüzü görünür.
 
@@ -14,7 +15,7 @@ function mulberry32(seed: number) {
   };
 }
 
-const TINTS = ["#ffffff", "#ffffff", "#ffffff", "#c7d2fe", "#bae6fd", "#fde68a"];
+const TINTS = ["#ffffff", "#ffffff", "#fef3c7", "#fde68a", "#fcd34d", "#fef9c3"];
 
 const random = mulberry32(20261219);
 const STARS = Array.from({ length: 150 }, (_, i) => {
@@ -40,10 +41,10 @@ export function Starfield() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
       style={{
         background:
-          "radial-gradient(ellipse 60% 45% at 18% 8%, rgba(109,40,217,0.28), transparent 70%)," +
-          "radial-gradient(ellipse 55% 50% at 88% 78%, rgba(30,64,175,0.28), transparent 70%)," +
-          "radial-gradient(ellipse 40% 30% at 70% 12%, rgba(190,24,93,0.12), transparent 70%)," +
-          "linear-gradient(180deg, #02010f 0%, #050520 55%, #02010f 100%)",
+          "radial-gradient(ellipse 60% 45% at 18% 8%, rgba(250,204,21,0.2), transparent 70%)," +
+          "radial-gradient(ellipse 55% 50% at 88% 78%, rgba(217,119,6,0.22), transparent 70%)," +
+          "radial-gradient(ellipse 40% 30% at 70% 12%, rgba(251,146,60,0.1), transparent 70%)," +
+          "linear-gradient(180deg, #120d03 0%, #060402 55%, #000000 100%)",
       }}
     >
       <svg className="absolute inset-0 h-full w-full">

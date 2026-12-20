@@ -14,21 +14,21 @@ export const metadata: Metadata = { title: "Gezegenim | Focus Planet" };
 const scoreFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
 const primaryButton =
-  "flex min-h-12 w-full items-center justify-center pf-btn rounded-xl bg-indigo-500 px-5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 sm:w-auto";
+  "flex min-h-12 w-full items-center justify-center pf-btn rounded-xl bg-amber-500 px-5 text-base font-semibold text-zinc-950 shadow-lg shadow-amber-500/30 transition-colors hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 sm:w-auto";
 
 function SizeLegendItem({ size, label, hint }: { size: DomeSize; label: string; hint: string }) {
-  // Kubbe yarıçaplarıyla orantılı küçük daireler
+  // Uydu yarıçaplarıyla orantılı küçük daireler
   const diameter = DOME_RADIUS[size] * 4;
   return (
     <li className="flex items-center gap-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center" aria-hidden="true">
         <span
-          className="rounded-full border border-white/50 bg-gradient-to-br from-white/60 to-indigo-400/60"
+          className="rounded-full border border-white/50 bg-gradient-to-br from-white/60 to-amber-400/60"
           style={{ width: diameter, height: diameter }}
         />
       </span>
       <span className="text-sm">
-        <span className="font-semibold">{label}</span> <span className="text-slate-300">{hint}</span>
+        <span className="font-semibold">{label}</span> <span className="text-zinc-300">{hint}</span>
       </span>
     </li>
   );
@@ -38,7 +38,7 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
   const user = await requireUser();
   const [planet, query] = await Promise.all([getPlanet(user.id), searchParams]);
 
-  // ?yeni=<kubbe id>: az önce kazanılan kubbe animasyonla belirir (sadece kendi kubbelerin geçerli)
+  // ?yeni=<uydu id>: az önce kazanılan uydu animasyonla belirir (sadece kendi uyduların geçerli)
   const requested = query.yeni;
   const newDomeId = typeof requested === "string" && planet.domes.some((d) => d.id === requested) ? requested : undefined;
   const empty = planet.domes.length === 0;
@@ -46,13 +46,13 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
   return (
     <>
       <header className="text-center">
-        <p className="text-sm font-medium text-indigo-200">{user.name}</p>
+        <p className="text-sm font-medium text-amber-200">{user.name}</p>
         <h1 className="text-3xl font-bold sm:text-4xl">Gezegenim</h1>
         {!empty && (
-          <p className="mt-2 text-sm text-slate-200">
-            <span className="font-semibold text-white">{planet.domes.length} kubbe</span> ·{" "}
+          <p className="mt-2 text-sm text-zinc-200">
+            <span className="font-semibold text-white">{planet.domes.length} uydu</span> ·{" "}
             <span className="font-semibold text-white">{scoreFormat.format(planet.totalScore)} puan</span>
-            <span className="mt-1 block text-xs text-slate-300">
+            <span className="mt-1 block text-xs text-zinc-300">
               {planet.bySize.SMALL} küçük · {planet.bySize.MEDIUM} orta · {planet.bySize.LARGE} büyük
             </span>
           </p>
@@ -68,18 +68,18 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
           <h2 id="bos-baslik" className="text-xl font-bold">
             Gezegenin henüz boş
           </h2>
-          <p className="mt-2 text-sm text-slate-200">
-            Her kubbe bir çalışmanın ödülü. İlk kubbeni kazanmak için:
+          <p className="mt-2 text-sm text-zinc-200">
+            Her uydu bir çalışmanın ödülü. İlk uydunu kazanmak için:
           </p>
           <ol className="mx-auto mt-4 max-w-xs space-y-2 text-left text-sm">
             <li className="flex gap-3">
-              <span className="font-bold text-indigo-300">1.</span> Ders ve konu seç, kronometreyi başlat.
+              <span className="font-bold text-amber-300">1.</span> Ders ve konu seç, kronometreyi başlat.
             </li>
             <li className="flex gap-3">
-              <span className="font-bold text-indigo-300">2.</span> En az {MIN_DOME_MINUTES} dakika çalış.
+              <span className="font-bold text-amber-300">2.</span> En az {MIN_DOME_MINUTES} dakika çalış.
             </li>
             <li className="flex gap-3">
-              <span className="font-bold text-indigo-300">3.</span> 10 soruluk testi çöz. Kubben gezegenine yerleşsin!
+              <span className="font-bold text-amber-300">3.</span> 10 soruluk testi çöz. Uydun gezegeninin yörüngesine yerleşsin!
             </li>
           </ol>
           <Link href="/panel" className={`${primaryButton} mt-5`}>
@@ -94,10 +94,10 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
         </div>
       )}
 
-      {/* Kubbe boyutları ve ders renkleri: gezegeni okumak için küçük bir rehber */}
+      {/* Uydu boyutları ve ders renkleri: gezegeni okumak için küçük bir rehber */}
       <section className="pf-card mt-8 grid gap-6 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm sm:grid-cols-2" aria-label="Rehber">
         <div>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">Kubbe boyutu (puana göre)</h2>
+          <h2 className="mb-3 text-sm font-semibold text-zinc-200">Uydu boyutu (puana göre)</h2>
           <ul className="space-y-1">
             <SizeLegendItem size="SMALL" label="Küçük" hint={`${MEDIUM_FROM_SCORE} puandan az`} />
             <SizeLegendItem size="MEDIUM" label="Orta" hint={`${MEDIUM_FROM_SCORE} - ${LARGE_FROM_SCORE} puan`} />
@@ -105,7 +105,7 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
           </ul>
         </div>
         <div>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">Kubbe rengi (derse göre)</h2>
+          <h2 className="mb-3 text-sm font-semibold text-zinc-200">Uydu rengi (derse göre)</h2>
           <ul className="grid grid-cols-1 gap-2 text-sm min-[420px]:grid-cols-2">
             {SUBJECTS.map((subject) => {
               const { emoji, color } = subjectStyle(subject);
@@ -132,8 +132,8 @@ async function PlanetContent({ searchParams }: { searchParams: Promise<{ [key: s
 function PlanetSkeleton() {
   return (
     <div role="status" className="flex flex-col items-center gap-4 py-16 text-center">
-      <div className="h-56 w-56 animate-pulse rounded-full bg-gradient-to-br from-slate-500/40 to-slate-900/60 motion-reduce:animate-none" aria-hidden="true" />
-      <p className="text-sm text-slate-300">Gezegenin yükleniyor...</p>
+      <div className="h-56 w-56 animate-pulse rounded-full bg-gradient-to-br from-zinc-500/40 to-zinc-900/60 motion-reduce:animate-none" aria-hidden="true" />
+      <p className="text-sm text-zinc-300">Gezegenin yükleniyor...</p>
     </div>
   );
 }
@@ -144,10 +144,10 @@ export default function PlanetPage({ searchParams }: { searchParams: Promise<{ [
       <Starfield />
       <div className="relative mx-auto w-full max-w-2xl px-4 py-6">
         <nav className="mb-2 flex items-center justify-between gap-3" aria-label="Sayfa gezintisi">
-          <Link href="/panel" className="inline-flex min-h-11 items-center text-sm text-slate-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300">
+          <Link href="/panel" className="inline-flex min-h-11 items-center text-sm text-zinc-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
             ← Panele dön
           </Link>
-          <Link href="/liderlik" className="inline-flex min-h-11 items-center text-sm text-slate-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300">
+          <Link href="/liderlik" className="inline-flex min-h-11 items-center text-sm text-zinc-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
             🏆 Liderlik
           </Link>
         </nav>

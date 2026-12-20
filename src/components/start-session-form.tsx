@@ -21,8 +21,8 @@ export function StartSessionForm() {
   return (
     <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6">
       <h2 className="text-lg font-semibold">Yeni çalışma başlat</h2>
-      <p className="mt-1 text-sm text-slate-300">
-        Dersini ve konunu seç, kronometreyi başlat. Kubbe için en az {MIN_DOME_MINUTES} dakika çalışmalısın.
+      <p className="mt-1 text-sm text-zinc-300">
+        Dersini ve konunu seç, kronometreyi başlat. Uydu için en az {MIN_DOME_MINUTES} dakika çalışmalısın.
       </p>
 
       <form action={action} noValidate className="mt-5 space-y-4">

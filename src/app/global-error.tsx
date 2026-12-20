@@ -16,7 +16,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           gap: "16px",
           padding: "24px",
           textAlign: "center",
-          background: "#020617",
+          background: "linear-gradient(160deg, #231a06 0%, #0d0b05 45%, #000000 100%)",
           color: "#fff",
           // Bu sayfa ana düzenin (layout) dışında çalışır; yuvarlak sistem yazı tipi kullanılır
           fontFamily: 'ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif',
@@ -27,7 +27,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           🛰️
         </div>
         <h1 style={{ margin: 0, fontSize: 26 }}>Bir sorun çıktı</h1>
-        <p style={{ margin: 0, maxWidth: 420, color: "#cbd5e1" }}>
+        <p style={{ margin: 0, maxWidth: 420, color: "#d4d4d8" }}>
           Beklenmedik bir hata oluştu. Sayfayı yenilemeyi dene. Çalışmaların kaybolmadı.
         </p>
         <button
@@ -38,8 +38,8 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
             padding: "0 24px",
             border: 0,
             borderRadius: 12,
-            background: "#6366f1",
-            color: "#fff",
+            background: "#fbbf24",
+            color: "#09090b",
             fontSize: 16,
             fontWeight: 600,
             cursor: "pointer",

@@ -37,7 +37,7 @@ export function SubjectBreakdown({ subjects }: { subjects: SubjectShare[] }) {
                   </span>
                   <span className="truncate font-medium">{s.subject}</span>
                 </span>
-                <span className="shrink-0 tabular-nums text-slate-200">
+                <span className="shrink-0 tabular-nums text-zinc-200">
                   {formatMinutes(s.minutes)} · <span className="font-semibold text-white">%{s.percent}</span>
                 </span>
               </div>

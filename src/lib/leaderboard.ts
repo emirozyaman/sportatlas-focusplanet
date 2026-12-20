@@ -23,7 +23,7 @@ export type LeaderboardEntry = {
 };
 
 // Bu haftaki puanı olan tüm öğrenciler, sıralı. grade verilirse sadece o sınıf.
-// Puan = bu hafta (Pazartesi 00:00'dan beri) kazanılan kubbelerin puan toplamı.
+// Puan = bu hafta (Pazartesi 00:00'dan beri) kazanılan uyduların puan toplamı.
 async function getWeeklyRanking(grade: number | null) {
   // io(): "şu an" bilgisi istek anında okunmalı (Next.js kuralı)
   await io();
@@ -50,7 +50,7 @@ async function getWeeklyRanking(grade: number | null) {
 
 export type MyStanding =
   | { status: "ranked"; rank: number; score: number; domeCount: number; pointsToNext: number | null; inList: boolean }
-  | { status: "no_points" } // bu hafta henüz kubbe/puan yok
+  | { status: "no_points" } // bu hafta henüz uydu/puan yok
   | { status: "other_grade" }; // filtre başka bir sınıfı gösteriyor
 
 export async function getLeaderboard(viewer: { id: string; grade: number }, grade: number | null) {
@@ -99,7 +99,7 @@ function weekLabel(week: WeekRange) {
 }
 
 // Başka bir öğrencinin gezegeni (salt okunur). Yalnızca herkese açık bilgiler döner:
-// kısa isim, sınıf, kubbeler ve bu haftaki sıra. E-posta gibi hiçbir kişisel bilgi sorguya girmez.
+// kısa isim, sınıf, uydular ve bu haftaki sıra. E-posta gibi hiçbir kişisel bilgi sorguya girmez.
 export async function getPublicPlanet(targetId: string) {
   const user = await prisma.user.findUnique({
     where: { id: targetId },

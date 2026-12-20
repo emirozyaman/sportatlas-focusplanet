@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
-import { SpaceBackground } from "@/components/space-background";
 
 // Bu dosya SUNUCU tarafında çalışır (oturum okur). Tarayıcıdaki formlar
 // buradan import etmemeli; ortak form parçaları form-ui.tsx içinde.
@@ -28,23 +27,23 @@ export function AuthShell({
   footer: ReactNode;
 }) {
   return (
-    // "isolate": arka plan katmanları (-z-10) bu kutunun içinde kalsın, sayfanın arkasına kaçmasın
-    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 text-white">
-      <SpaceBackground />
+    // Arka plan (siyah-altın) globals.css içinde, sitenin tamamı için body üzerinde tanımlı
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 text-white">
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
       <div className="w-full max-w-md">
-        <Link href="/" className="mb-4 flex min-h-11 items-center justify-center gap-2 text-lg font-semibold text-slate-100 drop-shadow">
+        <Link href="/" className="mb-4 flex min-h-11 items-center justify-center gap-2 text-lg font-bold text-amber-200">
           <span aria-hidden="true">🪐</span> Focus Planet
         </Link>
-        <div className="pf-card rounded-2xl border border-white/15 bg-slate-950/60 p-6 shadow-xl backdrop-blur-md sm:p-8">
+        {/* Koyu kart, ince altın çerçeve; pf-card alt kenarı kahve-altın */}
+        <div className="pf-card rounded-2xl border border-amber-400/25 bg-zinc-950/85 p-6 backdrop-blur-sm sm:p-8">
           <h1 className="text-2xl font-bold">{title}</h1>
-          <p className="mt-1 text-sm text-slate-300">{subtitle}</p>
+          <p className="mt-1 text-sm text-zinc-300">{subtitle}</p>
           <div className="mt-6">{children}</div>
         </div>
         {/* flex + gap: alttaki bağlantı parmakla kolay dokunulacak büyüklükte (en az 44 px) olsun */}
-        <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm text-slate-300">
+        <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm text-zinc-300">
           {footer}
         </p>
       </div>

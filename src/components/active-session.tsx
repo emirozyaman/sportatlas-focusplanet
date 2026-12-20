@@ -90,17 +90,17 @@ export function ActiveSession({
   let hint = "";
   if (minutes !== null) {
     if (minutes < MIN_DOME_MINUTES) {
-      hint = `Kubbe için en az ${MIN_DOME_MINUTES} dakika çalışmalısın (${MIN_DOME_MINUTES - minutes} dakika kaldı).`;
+      hint = `Uydu için en az ${MIN_DOME_MINUTES} dakika çalışmalısın (${MIN_DOME_MINUTES - minutes} dakika kaldı).`;
     } else if (minutes < MAX_COUNTED_MINUTES) {
-      hint = "Harika gidiyorsun! Bitirdiğinde test çözüp kubbe kazanabilirsin.";
+      hint = "Harika gidiyorsun! Bitirdiğinde test çözüp uydu kazanabilirsin.";
     } else {
       hint = `${MAX_COUNTED_MINUTES} dakikayı geçtin. Bundan sonrası puana sayılmaz, istersen bitirebilirsin.`;
     }
   }
 
   return (
-    <section className="pf-card rounded-2xl border border-indigo-400/30 bg-indigo-500/10 p-5 text-center sm:p-6">
-      <p className="text-sm font-medium text-indigo-200">{session.subject}</p>
+    <section className="pf-card rounded-2xl border border-amber-400/30 bg-amber-500/10 p-5 text-center sm:p-6">
+      <p className="text-sm font-medium text-amber-200">{session.subject}</p>
       <h2 className="mt-1 break-words text-xl font-semibold">{session.topic}</h2>
 
       <div
@@ -111,22 +111,22 @@ export function ActiveSession({
         {elapsedMs === null ? "--:--:--" : formatElapsed(elapsedMs)}
       </div>
 
-      <p className="min-h-10 text-sm text-slate-300">{hint}</p>
+      <p className="min-h-10 text-sm text-zinc-300">{hint}</p>
 
       <div className="mt-4 space-y-3 text-left">
         <FormMessage message={state?.message} />
 
         {showWarning ? (
-          <div role="alertdialog" aria-label="Kısa çalışma uyarısı" className="pf-card-sm rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
-            <p className="text-sm text-amber-100">
+          <div role="alertdialog" aria-label="Kısa çalışma uyarısı" className="pf-card-sm rounded-xl border border-orange-400/40 bg-orange-500/10 p-4">
+            <p className="text-sm text-orange-100">
               Şu ana kadar <strong>{minutesText(state?.minutes ?? 0)}</strong> çalıştın. {MIN_DOME_MINUTES} dakikadan kısa
-              çalışmalarda <strong>kubbe verilmez</strong> ve test çözülmez. Yine de bitirmek istiyor musun?
+              çalışmalarda <strong>uydu verilmez</strong> ve test çözülmez. Yine de bitirmek istiyor musun?
             </p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
                 onClick={() => setDismissed(state)}
-                className="min-h-12 flex-1 pf-btn rounded-xl bg-indigo-500 px-4 font-semibold text-white hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                className="min-h-12 flex-1 pf-btn rounded-xl bg-amber-500 px-4 font-semibold text-zinc-950 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-300"
               >
                 Çalışmaya devam et
               </button>
@@ -135,7 +135,7 @@ export function ActiveSession({
                 <button
                   type="submit"
                   disabled={finishing}
-                  className="min-h-12 w-full pf-btn pf-btn-ghost rounded-xl border border-white/25 px-4 font-semibold text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:opacity-60"
+                  className="min-h-12 w-full pf-btn pf-btn-ghost rounded-xl border border-white/25 px-4 font-semibold text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300 disabled:opacity-60"
                 >
                   {finishing ? "Bitiriliyor..." : "Yine de bitir"}
                 </button>

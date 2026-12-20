@@ -19,7 +19,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="pf-card-sm rounded-xl bg-white/5 px-3 py-3 text-center">
       <p className="text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
-      <p className="mt-0.5 text-xs text-slate-300">{label}</p>
+      <p className="mt-0.5 text-xs text-zinc-300">{label}</p>
     </div>
   );
 }
@@ -34,11 +34,11 @@ export function QuizResultView({ result }: { result: QuizResult }) {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-sm font-medium text-indigo-300">{result.subject}</p>
+        <p className="text-sm font-medium text-amber-300">{result.subject}</p>
         <h1 className="break-words text-2xl font-bold sm:text-3xl">{result.topic}</h1>
       </header>
 
-      {/* Puan ve kubbe */}
+      {/* Puan ve uydu */}
       <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 text-center sm:p-6" aria-labelledby="sonuc-baslik">
         <div className="text-5xl" aria-hidden="true">
           {top.emoji}
@@ -46,7 +46,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
         <h2 id="sonuc-baslik" className="mt-2 text-xl font-bold">
           {top.text}
         </h2>
-        <p className="mt-1 text-sm text-slate-300">
+        <p className="mt-1 text-sm text-zinc-300">
           {result.total} sorudan {result.correctCount} tanesini doğru yaptın.
         </p>
 
@@ -57,7 +57,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
           <Stat label="Kazanılan puan" value={number.format(result.score)} />
         </div>
 
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-zinc-400">
           Puan = {result.minutes} dk × %{percent} doğruluk = {number.format(result.score)}
           {capped ? ` (en fazla ${MAX_COUNTED_MINUTES} dakika sayılır)` : ""}
         </p>
@@ -70,15 +70,15 @@ export function QuizResultView({ result }: { result: QuizResult }) {
             {emoji}
           </span>
           <div className="text-left">
-            <p className="text-sm text-slate-300">Gezegenine yeni bir kubbe eklendi</p>
+            <p className="text-sm text-zinc-300">Gezegenine yeni bir uydu eklendi</p>
             <p className="text-lg font-bold">
-              {sizeLabel} {result.subject} kubbesi
+              {sizeLabel} {result.subject} uydusu
             </p>
           </div>
         </div>
       </section>
 
-      {/* Gezegen: yeni kubbe parlıyor */}
+      {/* Gezegen: yeni uydu parlıyor */}
       <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6" aria-labelledby="gezegen-baslik">
         <h2 id="gezegen-baslik" className="mb-4 text-center text-lg font-semibold">
           Gezegenin
@@ -89,12 +89,12 @@ export function QuizResultView({ result }: { result: QuizResult }) {
             <Planet domes={result.planet} newDomeId={result.domeId} />
           </div>
         </div>
-        <p className="mt-4 text-center text-sm text-slate-300">
-          Toplam {result.planet.length} kubbe. Yeni kubben gezegenine yerleşti!
+        <p className="mt-4 text-center text-sm text-zinc-300">
+          Toplam {result.planet.length} uydu. Yeni uydun gezegeninin yörüngesine yerleşti!
         </p>
         <Link
           href={`/gezegen?yeni=${result.domeId}`}
-          className="mt-4 flex min-h-12 items-center justify-center pf-btn pf-btn-ghost rounded-xl border border-indigo-300/40 px-4 text-base font-semibold text-indigo-100 transition-colors hover:bg-indigo-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="mt-4 flex min-h-12 items-center justify-center pf-btn pf-btn-ghost rounded-xl border border-amber-300/40 px-4 text-base font-semibold text-amber-100 transition-colors hover:bg-amber-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           🪐 Gezegenimi tam ekranda gör
         </Link>
@@ -112,13 +112,13 @@ export function QuizResultView({ result }: { result: QuizResult }) {
             const state = isCorrect
               ? { text: "✓ Doğru", className: "bg-emerald-500/15 text-emerald-200", border: "border-emerald-400/30" }
               : isEmpty
-                ? { text: "– Boş bıraktın", className: "bg-slate-500/20 text-slate-200", border: "border-white/10" }
+                ? { text: "– Boş bıraktın", className: "bg-zinc-500/20 text-zinc-200", border: "border-white/10" }
                 : { text: "✗ Yanlış", className: "bg-red-500/15 text-red-200", border: "border-red-400/30" };
             return (
               <li key={i} className={`pf-card rounded-2xl border bg-white/5 p-4 sm:p-5 ${state.border}`}>
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-semibold">
-                    <span className="mr-2 text-indigo-300">{i + 1}.</span>
+                    <span className="mr-2 text-amber-300">{i + 1}.</span>
                     {item.question}
                   </p>
                   <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${state.className}`}>{state.text}</span>
@@ -132,10 +132,10 @@ export function QuizResultView({ result }: { result: QuizResult }) {
                       ? "border-emerald-400/60 bg-emerald-500/15"
                       : isPicked
                         ? "border-red-400/60 bg-red-500/15"
-                        : "border-white/10 bg-slate-900/60";
+                        : "border-white/10 bg-zinc-900/60";
                     return (
                       <li key={k} className={`pf-card-sm flex gap-3 rounded-xl border px-3 py-2.5 text-sm ${style}`}>
-                        <span className="font-bold text-indigo-300">{OPTION_LABELS[k]})</span>
+                        <span className="font-bold text-amber-300">{OPTION_LABELS[k]})</span>
                         <span className="min-w-0 flex-1 break-words">{option}</span>
                         {isRight && <span className="shrink-0 text-xs font-semibold text-emerald-200">✓ Doğru cevap</span>}
                         {isPicked && !isRight && <span className="shrink-0 text-xs font-semibold text-red-200">✗ Senin cevabın</span>}
@@ -144,7 +144,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
                   })}
                 </ul>
 
-                <p className="mt-3 rounded-xl bg-indigo-500/10 px-3 py-2 text-sm text-indigo-100">
+                <p className="mt-3 rounded-xl bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
                   <span className="font-semibold">Açıklama: </span>
                   {item.explanation}
                 </p>
@@ -156,7 +156,7 @@ export function QuizResultView({ result }: { result: QuizResult }) {
 
       <Link
         href="/panel"
-        className="flex min-h-12 w-full items-center justify-center pf-btn rounded-xl bg-indigo-500 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+        className="flex min-h-12 w-full items-center justify-center pf-btn rounded-xl bg-amber-500 px-4 text-base font-semibold text-zinc-950 transition-colors hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-300"
       >
         Panele dön
       </Link>

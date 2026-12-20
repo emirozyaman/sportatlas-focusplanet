@@ -11,7 +11,7 @@ export const SUBJECTS = [
 
 export type Subject = (typeof SUBJECTS)[number];
 
-// Kubbenin gezegendeki görünümü: ders başına bir simge ve renk
+// Uydunun gezegendeki görünümü: ders başına bir simge ve renk
 export const SUBJECT_STYLES: Record<string, { emoji: string; color: string }> = {
   Matematik: { emoji: "🧮", color: "#60a5fa" },
   Fizik: { emoji: "⚛️", color: "#a78bfa" },

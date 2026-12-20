@@ -25,7 +25,7 @@ export function WeeklyChart({ days, total, average }: { days: DayStat[]; total: 
         <h2 id="hafta-baslik" className="text-lg font-semibold">
           Son 7 gün
         </h2>
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-zinc-300">
           Toplam <span className="font-semibold text-white">{formatMinutes(total)}</span> · günde ortalama{" "}
           <span className="font-semibold text-white">{formatMinutes(average)}</span>
         </p>
@@ -70,13 +70,13 @@ export function WeeklyChart({ days, total, average }: { days: DayStat[]; total: 
                       d.minutes === 0
                         ? "bg-white/10"
                         : d.isToday
-                          ? "bg-gradient-to-t from-sky-500 to-cyan-300"
-                          : "bg-gradient-to-t from-indigo-600 to-indigo-400"
+                          ? "bg-gradient-to-t from-amber-500 to-yellow-300"
+                          : "bg-gradient-to-t from-amber-600 to-amber-400"
                     }`}
                     style={{ height: d.minutes === 0 ? "3px" : `${pct}%`, animationDelay: `${i * 70}ms` }}
                   />
                   <span
-                    className="absolute inset-x-0 text-center text-[11px] font-medium leading-tight text-slate-100"
+                    className="absolute inset-x-0 text-center text-[11px] font-medium leading-tight text-zinc-100"
                     style={{ bottom: `calc(${d.minutes === 0 ? 0 : pct}% + 6px)` }}
                   >
                     <BarLabel minutes={d.minutes} />
@@ -91,10 +91,10 @@ export function WeeklyChart({ days, total, average }: { days: DayStat[]; total: 
         <ol className="mt-2 flex gap-1.5 sm:gap-3">
           {days.map((d) => (
             <li key={d.key} className="flex-1 text-center leading-tight">
-              <span className={`block text-xs font-semibold ${d.isToday ? "text-cyan-300" : "text-slate-200"}`}>
+              <span className={`block text-xs font-semibold ${d.isToday ? "text-yellow-300" : "text-zinc-200"}`}>
                 {d.isToday ? "Bugün" : d.weekday}
               </span>
-              <span className="block text-[10px] text-slate-400">{d.dateLabel}</span>
+              <span className="block text-[10px] text-zinc-400">{d.dateLabel}</span>
             </li>
           ))}
         </ol>

@@ -33,11 +33,11 @@ Uygulama tek bir prompt ile metin döndürmez: yapay zekâ çağrısı, sunucuda
   - **Doğrulayıcı (`parseQuestions`):** Gelen cevabı katı kurallarla kontrol eder: tam 10 soru, her soruda tam 4 farklı şık, geçerli doğru şık numarası, açıklama var mı, tekrar eden soru yok, "Hepsi/Hiçbiri" gibi şıklar yok.
   - **Geri bildirimli yeniden deneme:** Cevap geçersizse nedeni modele söylenerek bir kez daha denenir; yine olmazsa öğrenciye anlaşılır bir hata gösterilir.
   - **Şık karıştırıcı:** Doğru şık hep aynı yere düşmesin diye şıklar sunucuda karıştırılır.
-  - **Puanlayıcı ve kubbe yerleştirici:** Cevaplar sunucuda puanlanır; kubbe boyutu belirlenir ve gezegende boş bir konum seçilir.
+  - **Puanlayıcı ve uydu yerleştirici:** Cevaplar sunucuda puanlanır; uydu boyutu belirlenir ve uydu, gezegenin etrafındaki yörüngelerden birine yerleşip yavaşça döner.
 - **Çok Adımlı Akış:**
-  1. Öğrenci ders ve serbest konu seçip kronometreyi başlatır -> **sunucu** başlangıç zamanını kaydeder; bitirince süre sunucuda hesaplanır (10 dk altı: kubbe yok; 180 dk üstü 180 sayılır).
+  1. Öğrenci ders ve serbest konu seçip kronometreyi başlatır -> **sunucu** başlangıç zamanını kaydeder; bitirince süre sunucuda hesaplanır (10 dk altı: uydu yok; 180 dk üstü 180 sayılır).
   2. Sunucu Gemini'den 10 soruyu üretir -> çıktı doğrulanır (geçersizse geri bildirimle yeniden denenir), şıklar karıştırılır ve veritabanına kaydedilir. Tarayıcıya **yalnızca soru ve şıklar** gider; doğru cevaplar test gönderilene kadar sunucuda kalır.
-  3. Öğrenci cevapları gönderir -> doğruluk sunucuda hesaplanır, **puan = min(dakika, 180) × doğruluk oranı**, kubbe boyutu belirlenir (puan < 20 küçük, 20–60 orta, 60 ve üstü büyük) ve kubbe gezegene eklenir; sonuç ve açıklamalar öğrenciye gösterilir.
+  3. Öğrenci cevapları gönderir -> doğruluk sunucuda hesaplanır, **puan = min(dakika, 180) × doğruluk oranı**, uydu boyutu belirlenir (puan < 20 küçük, 20–60 orta, 60 ve üstü büyük) ve uydu gezegenin yörüngesine eklenir; sonuç ve açıklamalar öğrenciye gösterilir.
 
 ## Teknoloji Yığını ve Sunucu Yayını
 

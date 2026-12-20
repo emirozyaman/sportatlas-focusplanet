@@ -73,7 +73,7 @@ export function roundScore(value: number): number {
 export type RankInput = { userId: string; name: string; score: number; domeCount: number };
 export type Ranked<T extends RankInput> = T & { rank: number };
 
-// Puanı 0 olanlar listeye girmez. Sıralama: puan (çoktan aza), eşitse kubbe sayısı, sonra isim.
+// Puanı 0 olanlar listeye girmez. Sıralama: puan (çoktan aza), eşitse uydu sayısı, sonra isim.
 // Eşit puan AYNI sırayı alır (1, 2, 2, 4 gibi): iki öğrenciden biri haksız yere geride kalmaz.
 export function rankEntries<T extends RankInput>(items: T[]): Ranked<T>[] {
   const sorted = items

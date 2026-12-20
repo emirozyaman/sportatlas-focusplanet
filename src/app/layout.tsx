@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Focus Planet",
-  description: "Ders çalış, kubbe kazan, gezegenini büyüt!",
+  description: "Ders çalış, uydu kazan, gezegenini büyüt!",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

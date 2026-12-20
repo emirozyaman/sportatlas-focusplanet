@@ -1,13 +1,13 @@
 // Çalışma süresi kuralları ve formların cevap tipleri.
 // Hem sunucu hem tarayıcı kodu import edebilir (veritabanı gibi şeyler yok).
 
-// Bu süreden kısa çalışmalarda kubbe verilmez (ve test çözülmez)
+// Bu süreden kısa çalışmalarda uydu verilmez (ve test çözülmez)
 export const MIN_DOME_MINUTES = 10;
 // Bundan uzun çalışmalar bu değerde sayılır
 export const MAX_COUNTED_MINUTES = 180;
 
 // Süreyi SUNUCU hesaplar: iki tarihin farkı, tam dakikaya aşağı yuvarlanır
-// (9 dk 59 sn = 9 dk, yani 10 dakikaya "yaklaşarak" kubbe alınamaz).
+// (9 dk 59 sn = 9 dk, yani 10 dakikaya "yaklaşarak" uydu alınamaz).
 export function computeMinutes(startedAt: Date, endedAt: Date) {
   const elapsedMs = Math.max(0, endedAt.getTime() - startedAt.getTime());
   const rawMinutes = Math.floor(elapsedMs / 60000);

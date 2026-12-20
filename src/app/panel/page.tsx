@@ -25,13 +25,13 @@ const scoreFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 })
 
 const STATUS_LABELS: Record<string, { text: string; className: string }> = {
   AWAITING_QUIZ: { text: "Test bekliyor", className: "bg-amber-500/15 text-amber-200" },
-  TOO_SHORT: { text: `${MIN_DOME_MINUTES} dk'dan kısa, kubbe yok`, className: "bg-slate-500/20 text-slate-300" },
+  TOO_SHORT: { text: `${MIN_DOME_MINUTES} dk'dan kısa, uydu yok`, className: "bg-zinc-500/20 text-zinc-300" },
   COMPLETED: { text: "Tamamlandı", className: "bg-emerald-500/15 text-emerald-200" },
-  CANCELLED: { text: "İptal", className: "bg-slate-500/20 text-slate-300" },
+  CANCELLED: { text: "İptal", className: "bg-zinc-500/20 text-zinc-300" },
 };
 
 function SessionRow({ s }: { s: RecentSession }) {
-  const status = STATUS_LABELS[s.status] ?? { text: s.status, className: "bg-slate-500/20 text-slate-300" };
+  const status = STATUS_LABELS[s.status] ?? { text: s.status, className: "bg-zinc-500/20 text-zinc-300" };
   const rawMinutes = s.endedAt ? Math.floor((s.endedAt.getTime() - s.startedAt.getTime()) / 60000) : null;
   const wasCapped = rawMinutes !== null && rawMinutes > MAX_COUNTED_MINUTES;
 
@@ -40,7 +40,7 @@ function SessionRow({ s }: { s: RecentSession }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-medium">{s.topic}</p>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-zinc-400">
             {s.subject} · {dateFormat.format(s.startedAt)}
           </p>
         </div>
@@ -48,31 +48,31 @@ function SessionRow({ s }: { s: RecentSession }) {
       </div>
       <p className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-medium ${status.className}`}>{status.text}</p>
       {wasCapped && (
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-zinc-400">
           {rawMinutes} dakika çalıştın ama en fazla {MAX_COUNTED_MINUTES} dakika sayılır.
         </p>
       )}
       {s.status === "AWAITING_QUIZ" && (
         <Link
           href={`/test/${s.id}`}
-          className="mt-3 flex min-h-11 items-center justify-center pf-btn rounded-xl bg-indigo-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          className="mt-3 flex min-h-11 items-center justify-center pf-btn rounded-xl bg-amber-500 px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-300"
         >
           Soruları aç →
         </Link>
       )}
       {s.status === "COMPLETED" && (
         <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="text-sm text-slate-200">
+          <p className="text-sm text-zinc-200">
             {s.dome ? (
               <>
                 <span className="font-semibold">{scoreFormat.format(s.dome.score)} puan</span>
-                {isDomeSize(s.dome.size) && <> · {DOME_SIZE_LABELS[s.dome.size]} kubbe</>}
+                {isDomeSize(s.dome.size) && <> · {DOME_SIZE_LABELS[s.dome.size]} uydu</>}
               </>
             ) : null}
           </p>
           <Link
             href={`/test/${s.id}`}
-            className="flex min-h-11 items-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-200 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="flex min-h-11 items-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-4 text-sm font-medium text-zinc-200 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300"
           >
             Sonucu gör
           </Link>
@@ -92,13 +92,13 @@ async function Dashboard() {
     <div className="mx-auto w-full max-w-2xl space-y-6">
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm text-slate-400">{user.grade}. sınıf</p>
+          <p className="text-sm text-zinc-400">{user.grade}. sınıf</p>
           <h1 className="truncate text-2xl font-bold sm:text-3xl">Merhaba, {user.name} 👋</h1>
         </div>
         <form action={logout}>
           <button
             type="submit"
-            className="min-h-11 shrink-0 pf-btn pf-btn-ghost rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="min-h-11 shrink-0 pf-btn pf-btn-ghost rounded-xl border border-white/20 px-4 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300"
           >
             Çıkış yap
           </button>
@@ -115,7 +115,7 @@ async function Dashboard() {
           <Link
             key={item.href}
             href={item.href}
-            className="flex min-h-14 flex-col items-center justify-center gap-0.5 pf-btn pf-btn-ghost rounded-xl border border-white/15 bg-white/5 px-2 text-sm font-semibold transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 sm:min-h-12 sm:flex-row sm:gap-2"
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 pf-btn pf-btn-ghost rounded-xl border border-white/15 bg-white/5 px-2 text-sm font-semibold transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:min-h-12 sm:flex-row sm:gap-2"
           >
             <span aria-hidden="true">{item.icon}</span> {item.label}
           </Link>
@@ -139,7 +139,7 @@ async function Dashboard() {
             <Link
               href="/istatistik#gecmis"
               // min-h-11 / px-2 / -mx-2: parmakla kolay dokunulsun (en az 44 px), görünüm aynı kalsın
-              className="-mx-2 inline-flex min-h-11 items-center px-2 text-sm text-indigo-200 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+              className="-mx-2 inline-flex min-h-11 items-center px-2 text-sm text-amber-200 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
               Tümünü gör →
             </Link>
@@ -160,7 +160,7 @@ async function Dashboard() {
         <Link
           href="/gezegen"
           aria-label="Gezegenimi tam ekranda aç"
-          className="relative mt-4 block overflow-hidden rounded-2xl py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="relative mt-4 block overflow-hidden rounded-2xl py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           <Starfield />
           <div className="relative mx-auto w-full max-w-xs">
@@ -168,18 +168,18 @@ async function Dashboard() {
           </div>
         </Link>
         {planet.domes.length === 0 ? (
-          <p className="mt-4 text-center text-sm text-slate-300">
-            Gezegenin henüz boş. En az {MIN_DOME_MINUTES} dakika çalış ve testi çöz, ilk kubbeni kazan!
+          <p className="mt-4 text-center text-sm text-zinc-300">
+            Gezegenin henüz boş. En az {MIN_DOME_MINUTES} dakika çalış ve testi çöz, ilk uydunu kazan!
           </p>
         ) : (
-          <p className="mt-4 text-center text-sm text-slate-300">
-            <span className="font-semibold text-white">{planet.domes.length} kubbe</span> ·{" "}
+          <p className="mt-4 text-center text-sm text-zinc-300">
+            <span className="font-semibold text-white">{planet.domes.length} uydu</span> ·{" "}
             <span className="font-semibold text-white">{scoreFormat.format(planet.totalScore)} puan</span>
           </p>
         )}
         <Link
           href="/gezegen"
-          className="mt-4 flex min-h-12 items-center justify-center pf-btn rounded-xl bg-indigo-500 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="mt-4 flex min-h-12 items-center justify-center pf-btn rounded-xl bg-amber-500 px-4 text-base font-semibold text-zinc-950 transition-colors hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           {planet.domes.length === 0 ? "🪐 Gezegenime bak" : "🪐 Gezegenimi aç"}
         </Link>
@@ -190,8 +190,8 @@ async function Dashboard() {
 
 export default function PanelPage() {
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-8 text-white">
-      <Suspense fallback={<p className="text-center text-slate-300">Yükleniyor...</p>}>
+    <main className="min-h-screen px-4 py-8 text-white">
+      <Suspense fallback={<p className="text-center text-zinc-300">Yükleniyor...</p>}>
         <Dashboard />
       </Suspense>
     </main>

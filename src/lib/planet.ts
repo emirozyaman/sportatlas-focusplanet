@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isDomeSize, type DomeSize } from "@/lib/dome-rules";
 import { QUESTION_COUNT } from "@/lib/quiz-format";
 
-// Tarayıcıya giden kubbe bilgisi. Her şey hazır metin/sayı: tarih sunucuda biçimlendirilir,
+// Tarayıcıya giden uydu bilgisi. Her şey hazır metin/sayı: tarih sunucuda biçimlendirilir,
 // böylece sunucu ve tarayıcının saat dilimi farkı yüzünden tutarsızlık olmaz.
 export type PlanetDome = {
   id: string;
@@ -27,7 +27,7 @@ const dateFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: "Europe/Istanbul",
 });
 
-// Öğrencinin gezegenindeki tüm kubbeler (eskiden yeniye).
+// Öğrencinin gezegenindeki tüm uydular (eskiden yeniye).
 // forOthers: gezegene BAŞKA bir öğrenci bakıyorsa true. Bu durumda oturum kimliği tarayıcıya gönderilmez.
 export async function getPlanet(userId: string, { forOthers = false }: { forOthers?: boolean } = {}) {
   const rows = await prisma.dome.findMany({

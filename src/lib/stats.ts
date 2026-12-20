@@ -7,7 +7,7 @@ import { STATS_TIMEZONE, computeStreak, dayKey, lastDays, subjectBreakdown } fro
 
 export const HISTORY_PAGE_SIZE = 10;
 
-// Seri için bir gün, en az bir "geçerli" çalışma içermelidir: 10 dakikayı geçen (kubbe hakkı doğan) oturum.
+// Seri için bir gün, en az bir "geçerli" çalışma içermelidir: 10 dakikayı geçen (uydu hakkı doğan) oturum.
 // 10 dakikadan kısa bitirilenler toplam süreye eklenir ama seriyi sürdürmez.
 const STREAK_STATUSES = new Set(["AWAITING_QUIZ", "COMPLETED"]);
 

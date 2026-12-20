@@ -38,15 +38,15 @@ async function QuizContent({ params }: { params: Promise<{ sessionId: string }> 
     );
   }
 
-  // Test gönderilmiş: sonuçlar, doğru cevaplar ve kazanılan kubbe
+  // Test gönderilmiş: sonuçlar, doğru cevaplar ve kazanılan uydu
   if (data.kind === "result") return <QuizResultView result={data} />;
 
   return (
     <>
       <header className="mb-6">
-        <p className="text-sm font-medium text-indigo-300">{data.subject}</p>
+        <p className="text-sm font-medium text-amber-300">{data.subject}</p>
         <h1 className="break-words text-2xl font-bold sm:text-3xl">{data.topic}</h1>
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-sm text-zinc-300">
           {data.questions.length} soruyu cevapla, sonra en alttaki &quot;Gönder&quot; düğmesine bas. Testi yalnızca bir kez
           gönderebilirsin.
         </p>
@@ -58,9 +58,9 @@ async function QuizContent({ params }: { params: Promise<{ sessionId: string }> 
 
 export default function TestPage({ params }: { params: Promise<{ sessionId: string }> }) {
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-6 text-white">
+    <main className="min-h-screen px-4 py-6 text-white">
       <div className="mx-auto w-full max-w-2xl">
-        <Link href="/panel" className="mb-4 inline-flex min-h-11 items-center text-sm text-slate-300 hover:text-white">
+        <Link href="/panel" className="mb-4 inline-flex min-h-11 items-center text-sm text-zinc-300 hover:text-white">
           ← Panele dön
         </Link>
         <Suspense fallback={<GeneratingQuiz />}>
