@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/session";
 import { submitQuizAnswers } from "@/lib/quiz-submit";
 
-// Testi gönder: cevapları sunucu kontrol eder, puanı ve kubbeyi sunucu hesaplar.
+// Testi gönder: cevapları sunucu kontrol eder, puanı ve uyduyu sunucu hesaplar.
 // Tarayıcı sadece "hangi soruya hangi şıkkı işaretledi" bilgisini yollar.
 export async function submitQuiz(sessionId: string, answers: unknown): Promise<{ message?: string } | undefined> {
   const user = await getCurrentUser();
@@ -21,8 +21,8 @@ export async function submitQuiz(sessionId: string, answers: unknown): Promise<{
   if (result.ok || result.alreadySubmitted) {
     revalidatePath(`/test/${sessionId}`);
     revalidatePath("/panel");
-    revalidatePath("/gezegen"); // yeni kubbe gezegende görünsün
-    revalidatePath("/istatistik"); // doğruluk, kubbe sayısı ve geçmiş güncellensin
+    revalidatePath("/gezegen"); // yeni uydu gezegende görünsün
+    revalidatePath("/istatistik"); // doğruluk, uydu sayısı ve geçmiş güncellensin
     revalidatePath("/liderlik"); // haftalık puan ve sıra güncellensin
     revalidatePath("/gezegen/[ogrenciId]", "page"); // başkalarının baktığı gezegen sayfaları
   }

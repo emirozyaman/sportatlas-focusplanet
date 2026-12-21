@@ -1,9 +1,10 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { isDomeSize, type DomeSize } from "@/lib/dome-rules";
+import { normalizeLook } from "@/lib/planet-look";
 import { QUESTION_COUNT } from "@/lib/quiz-format";
 
-// Tarayıcıya giden kubbe bilgisi. Her şey hazır metin/sayı: tarih sunucuda biçimlendirilir,
+// Tarayıcıya giden uydu bilgisi. Her şey hazır metin/sayı: tarih sunucuda biçimlendirilir,
 // böylece sunucu ve tarayıcının saat dilimi farkı yüzünden tutarsızlık olmaz.
 export type PlanetDome = {
   id: string;
@@ -27,9 +28,10 @@ const dateFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: "Europe/Istanbul",
 });
 
-// Öğrencinin gezegenindeki tüm kubbeler (eskiden yeniye).
+// Öğrencinin gezegenindeki tüm uydular (eskiden yeniye) ve seçtiği görünüm (doku + halka).
 // forOthers: gezegene BAŞKA bir öğrenci bakıyorsa true. Bu durumda oturum kimliği tarayıcıya gönderilmez.
 export async function getPlanet(userId: string, { forOthers = false }: { forOthers?: boolean } = {}) {
+  const lookQuery = prisma.user.findUnique({ where: { id: userId }, select: { planetSkin: true, planetRing: true } });
   const rows = await prisma.dome.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
@@ -73,11 +75,24 @@ export async function getPlanet(userId: string, { forOthers = false }: { forOthe
       };
     });
 
-  const totalScore = Math.round(domes.reduce((sum, d) => sum + d.score, 0) * 100) / 100;
+  const totalScore = roundTotal(domes.reduce((sum, d) => sum + d.score, 0));
+  const user = await lookQuery;
+  const look = normalizeLook(user?.planetSkin, user?.planetRing);
   const bySize = {
     SMALL: domes.filter((d) => d.size === "SMALL").length,
     MEDIUM: domes.filter((d) => d.size === "MEDIUM").length,
     LARGE: domes.filter((d) => d.size === "LARGE").length,
   };
-  return { domes, totalScore, bySize };
+  return { domes, totalScore, bySize, look };
+}
+
+// Toplam puan 2 basamağa yuvarlanır (31.6000000001 gibi kayan nokta artıkları olmasın)
+function roundTotal(value: number) {
+  return Math.round(value * 100) / 100;
+}
+
+// Kilit kontrolü için öğrencinin tüm zamanlardaki toplam puanı (sadece sunucuda hesaplanır)
+export async function getTotalScore(userId: string): Promise<number> {
+  const sum = await prisma.dome.aggregate({ where: { userId }, _sum: { score: true } });
+  return roundTotal(sum._sum.score ?? 0);
 }

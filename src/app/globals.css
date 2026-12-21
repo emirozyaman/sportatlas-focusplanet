@@ -8,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -19,10 +19,247 @@
   }
 }
 
+/* Sitenin tamamında siyah-altın arka plan. Katmanlar (üstten alta): ince altın nokta deseni
+   (yıldız tozu gibi), ortada sıcak altın ışıma, sol üstte sarı, sağ altta koyu amber parıltı,
+   en altta kahverengi-siyahtan siyaha geçen zemin. "fixed": sayfa kaydırılınca arka plan yerinde kalır. */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #000;
+  background-image:
+    radial-gradient(rgb(250 204 21 / 0.1) 1px, transparent 1.5px),
+    radial-gradient(ellipse 60% 45% at 50% 40%, rgb(251 191 36 / 0.16) 0%, rgb(251 191 36 / 0) 100%),
+    radial-gradient(circle at 10% 5%, rgb(250 204 21 / 0.3) 0%, rgb(250 204 21 / 0) 38%),
+    radial-gradient(circle at 92% 96%, rgb(217 119 6 / 0.28) 0%, rgb(217 119 6 / 0) 45%),
+    linear-gradient(160deg, #231a06 0%, #0d0b05 45%, #000000 100%);
+  background-size: 26px 26px, auto, auto, auto, auto;
+  background-attachment: fixed;
+  color: #fff;
+  /* Sitenin tamamında yuvarlak serifsiz yazı tipi (Nunito, layout.tsx'te yüklenir) */
+  font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+}
+
+/* ---------- Ana sayfa başlığı: 3D yazı ---------- */
+/* Harflerin içi parlak altın gibi görünür: yukarıdan aşağı açık sarı → altın → koyu amber,
+   ortada ince bir parlama çizgisi (background-clip: text).
+   3D derinlik için text-shadow yerine drop-shadow kullanılır: text-shadow gradyanlı yazıda
+   harflerin üstüne çizilip renk geçişini örterdi. Her drop-shadow bir öncekinin 1 px altına
+   biraz daha koyu bir kahve-altın katman ekler; sondaki gölge ve altın parıltı yazıyı arka plandan ayırır. */
+.pf-title-3d {
+  /* İki katman: üstte soldan sağa kayan beyaz parlama şeridi (pf-shimmer animasyonu), altta altın renk geçişi */
+  background-image:
+    linear-gradient(110deg, rgb(255 255 255 / 0) 42%, rgb(255 255 255 / 0.85) 50%, rgb(255 255 255 / 0) 58%),
+    linear-gradient(180deg, #fef9c3 0%, #fde047 30%, #facc15 48%, #fef08a 52%, #f59e0b 75%, #b45309 100%);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 120% 0, 0 0;
+  animation: pf-shimmer 5s ease-in-out 1s infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.01em;
+  filter: drop-shadow(0 1px 0 #ca8a04) drop-shadow(0 1px 0 #a16207) drop-shadow(0 1px 0 #854d0e)
+    drop-shadow(0 1px 0 #713f12) drop-shadow(0 1px 0 #5c3310) drop-shadow(0 1px 0 #42240b)
+    drop-shadow(0 1px 0 #2b1807) drop-shadow(0 8px 10px rgb(0 0 0 / 0.8))
+    drop-shadow(0 0 22px rgb(250 204 21 / 0.35));
+}
+
+/* Parlama şeridi yazının solundan girip sağından çıkar, sonra bir süre bekler (40%–100% arası) */
+@keyframes pf-shimmer {
+  0% {
+    background-position: 120% 0, 0 0;
+  }
+  40%,
+  100% {
+    background-position: -20% 0, 0 0;
+  }
+}
+
+/* Başlığın köşelerindeki altın yıldızlar: büyüyüp parlar, sonra küçülüp söner */
+.pf-sparkle {
+  position: absolute;
+  color: #fde68a;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgb(250 204 21 / 0.9));
+  animation: pf-twinkle 3.2s ease-in-out infinite;
+}
+.pf-sparkle::before {
+  content: "✦";
+}
+@keyframes pf-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.5) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* Başlığın altındaki süs çizgisi */
+.pf-ornament-line {
+  display: block;
+  background: linear-gradient(90deg, rgb(250 204 21 / 0), #facc15);
+}
+.pf-ornament-star {
+  color: #fde047;
+  filter: drop-shadow(0 0 6px rgb(250 204 21 / 0.8));
+}
+
+/* Hareket azaltma tercihi olanlarda animasyonlar durur, süsler sabit görünür */
+@media (prefers-reduced-motion: reduce) {
+  .pf-title-3d {
+    animation: none;
+  }
+  .pf-sparkle {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* ---------- Başlıkta "o" harfinin yerine dönen 3D dünya ---------- */
+/* Nasıl çalışır: yuvarlak bir kutunun içinde düz dünya haritası (public/globe-map.svg) yatay olarak
+   sürekli kayar; harita 2:1 olduğu için küre aynı anda dünyanın yarısını gösterir.
+   Üstüne binen gölgeler küre görünümü verir: sağ altta karanlık (gece tarafı), sol üstte ışık
+   parlaması, kenarlarda koyulaşma ve dışarıda mavi atmosfer parıltısı. */
+.pf-globe {
+  --pf-globe-size: 0.66em;
+  position: relative;
+  display: inline-block;
+  width: var(--pf-globe-size);
+  height: var(--pf-globe-size);
+  margin: 0 0.03em;
+  vertical-align: -0.02em;
+  border-radius: 50%;
+  background-image: url("/globe-map.svg");
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  /* Dünya batıdan doğuya döner: harita sağa doğru kayar. Bir tam tur 24 saniye. */
+  animation: pf-globe-spin 24s linear infinite;
+  box-shadow:
+    inset calc(var(--pf-globe-size) * -0.16) calc(var(--pf-globe-size) * -0.1) calc(var(--pf-globe-size) * 0.22) rgb(0 0 0 / 0.7),
+    inset calc(var(--pf-globe-size) * 0.06) calc(var(--pf-globe-size) * 0.05) calc(var(--pf-globe-size) * 0.12) rgb(255 255 255 / 0.35),
+    0 0 calc(var(--pf-globe-size) * 0.2) rgb(125 211 252 / 0.55);
+}
+/* Işık parlaması ve kenar koyulaşması (kürenin önünde duran şeffaf katman) */
+.pf-globe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 32%),
+    radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.4) 100%);
+}
+@keyframes pf-globe-spin {
+  from {
+    background-position: 0 0;
+  }
+  /* Harita genişliği küre çapının 2 katı: o kadar kayınca başa döner, geçiş fark edilmez */
+  to {
+    background-position: calc(var(--pf-globe-size) * 2) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-globe {
+    animation: none;
+  }
+}
+
+/* ---------- 3D düğmeler ---------- */
+/* Düğmenin altında kendi renginin koyusu olan bir "kenar" vardır; düğme kabartma gibi durur.
+   Üzerine gelince hafifçe kalkar, basınca aşağı iner (kenar incelir).
+   box-shadow içinde Tailwind'in odak halkası (--tw-ring-*) korunur: klavyeyle gezinen
+   kullanıcılar odaktaki düğmeyi görmeye devam eder. */
+.pf-btn {
+  --pf-edge: #b45309; /* varsayılan: altın (amber) düğmeler */
+  --pf-lift: 4px;
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -2px 0 rgb(0 0 0 / 0.15),
+    0 var(--pf-lift) 0 var(--pf-edge),
+    0 calc(var(--pf-lift) + 4px) 14px -4px rgb(0 0 0 / 0.55);
+  transform: translateY(0);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.pf-btn:hover:not(:disabled) {
+  --pf-lift: 5px;
+  transform: translateY(-1px);
+}
+.pf-btn:active:not(:disabled) {
+  --pf-lift: 1px;
+  transform: translateY(3px);
+}
+.pf-btn:disabled {
+  --pf-lift: 2px;
+}
+/* Renk çeşitleri: kenar, düğmenin kendi renginin koyusu */
+.pf-btn-emerald {
+  --pf-edge: #047857;
+}
+.pf-btn-amber {
+  --pf-edge: #b45309;
+}
+/* Uyarı düğmeleri turuncu: altın temadaki normal düğmelerden ayırt edilsin */
+.pf-btn-orange {
+  --pf-edge: #9a3412;
+}
+/* Çerçeveli (içi boş) düğmeler: hafif altın kenar ve üstten alta solan parlaklık */
+.pf-btn-ghost {
+  --pf-edge: rgb(251 191 36 / 0.22);
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02));
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-btn,
+  .pf-btn:hover,
+  .pf-btn:active {
+    transform: none;
+  }
+}
+
+/* ---------- 3D kutular ---------- */
+/* Kartlar kabarık durur: üst kenarda ince altın ışık çizgisi, altta koyu kahve-altın bir kenar ve gölge.
+   Giriş alanları ise içe gömük durur (yazı yazılan yer "çukur" gibi).
+   Her box-shadow Tailwind'in odak halkasını (--tw-ring-*) korur. */
+/* Büyük kartlar: alttaki kenar 4 katmandan oluşur (yukarıdan aşağı koyulaşan kahve-altın), böylece kart
+   kalın bir levha gibi görünür. Üstteki ışık çizgisi ve içteki hafif parlaklık kabartmayı güçlendirir. */
+.pf-card {
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 1px 0 rgb(253 230 138 / 0.25),
+    inset 0 12px 24px -12px rgb(250 204 21 / 0.08),
+    inset 0 -2px 0 rgb(0 0 0 / 0.4),
+    0 2px 0 #5c3d0a,
+    0 4px 0 #4a3108,
+    0 6px 0 #362406,
+    0 8px 0 #231704,
+    0 14px 18px -6px rgb(0 0 0 / 0.7),
+    0 0 50px -10px rgb(250 204 21 / 0.18);
+}
+/* Küçük kutular (liste satırları, şıklar, uyarılar): büyük kartların içinde ağır durmasın diye daha ince */
+.pf-card-sm {
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 1px 0 rgb(253 230 138 / 0.14),
+    0 2px 0 rgb(54 36 6 / 0.85),
+    0 8px 18px -8px rgb(0 0 0 / 0.6);
+}
+.pf-input {
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 2px 5px rgb(0 0 0 / 0.55),
+    inset 0 1px 1px rgb(0 0 0 / 0.4),
+    0 1px 0 rgb(255 255 255 / 0.08);
 }
 
 /* ---------- Gezegen ekranı animasyonları ---------- */
@@ -98,15 +335,32 @@ body {
   animation: pf-twinkle var(--pf-d, 4s) ease-in-out var(--pf-delay, 0s) infinite;
 }
 
-/* Gezegenin etrafında dönen uydu */
+/* Yörüngeler: her yörünge (içindeki uydularla birlikte) gezegenin merkezi (50,50) etrafında yavaşça döner.
+   Uydunun kendisi aynı sürede ters yöne döner (pf-orbit-counter); böylece içindeki ders emojisi hep dik kalır.
+   Süre her yörünge için --pf-orbit-dur ile verilir (dış yörüngeler daha yavaş). */
 @keyframes pf-orbit {
   to {
     transform: rotate(360deg);
   }
 }
+@keyframes pf-orbit-counter {
+  to {
+    transform: rotate(-360deg);
+  }
+}
 .pf-orbit {
   transform-origin: 50px 50px;
-  animation: pf-orbit 90s linear infinite;
+  animation: pf-orbit var(--pf-orbit-dur, 120s) linear infinite;
+}
+/* Uydu grubunun kendi merkezi (0,0) etrafında döner */
+.pf-orbit-counter {
+  transform-origin: 0 0;
+  animation: pf-orbit-counter var(--pf-orbit-dur, 120s) linear infinite;
+}
+/* Bir uydunun üzerine gelince/seçilince dönüş durur: detay kartı uydunun yanında sabit kalsın */
+[data-paused="true"] .pf-orbit,
+[data-paused="true"] .pf-orbit-counter {
+  animation-play-state: paused;
 }
 
 /* Atmosfer parıltısı */
@@ -121,6 +375,20 @@ body {
 }
 .pf-halo {
   animation: pf-halo 6s ease-in-out infinite;
+}
+
+/* Kristal halkadaki parıltılar */
+@keyframes pf-ring-sparkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.pf-ring-sparkle {
+  animation: pf-ring-sparkle 2.4s ease-in-out infinite;
 }
 
 /* Boş gezegende "ilk kubben buraya gelecek" işareti */
@@ -222,7 +490,9 @@ body {
   .pf-spark,
   .pf-twinkle,
   .pf-orbit,
+  .pf-orbit-counter,
   .pf-halo,
+  .pf-ring-sparkle,
   .pf-ghost,
   .pf-fade,
   .pf-shoot {

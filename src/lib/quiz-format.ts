@@ -1,4 +1,4 @@
-// Test sorularının biçimi, Gemini'ye gönderilen JSON şeması ve gelen cevabın doğrulaması.
+// Test sorularının biçimi, yapay zekaya gönderilen JSON şeması ve gelen cevabın doğrulaması.
 // Saf fonksiyonlar: veritabanı veya gizli bilgi içermez.
 
 export const QUESTION_COUNT = 10;
@@ -18,7 +18,7 @@ export type PublicQuestion = {
   options: string[];
 };
 
-// Gemini'den istediğimiz kesin JSON biçimi (JSON Schema)
+// Yapay zekadan istediğimiz kesin JSON biçimi (JSON Schema)
 // "propertyOrdering": açıklama doğru şıktan ÖNCE yazılsın; model önce gerekçesini düşünüp sonra
 // cevabı seçtiği için doğru şık daha tutarlı olur.
 export const QUIZ_JSON_SCHEMA = {
@@ -62,7 +62,7 @@ function asString(value: unknown): string | null {
   return typeof value === "string" ? value.trim() : null;
 }
 
-// Gemini'nin döndürdüğü metni kesin kurallara göre doğrular.
+// Yapay zekanın döndürdüğü metni kesin kurallara göre doğrular.
 // Geçersizse nedenini söyler (ikinci denemede modele bu neden iletilir).
 export function parseQuestions(text: string | undefined | null): ParseResult {
   if (!text || !text.trim()) return { ok: false, reason: "cevap boş geldi" };

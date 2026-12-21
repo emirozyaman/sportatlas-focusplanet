@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth-ui";
 import { LoginForm } from "@/components/login-form";
 
-export const metadata: Metadata = { title: "Giriş yap | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "Giriş yap | Focus Planet" };
 
 export default function LoginPage() {
   return (
@@ -13,7 +13,7 @@ export default function LoginPage() {
       footer={
         <>
           Hesabın yok mu?
-          <Link href="/kayit" className="inline-flex min-h-11 items-center px-1 font-semibold text-indigo-300 hover:text-indigo-200">
+          <Link href="/kayit" className="inline-flex min-h-11 items-center px-1 font-bold text-amber-300 hover:text-amber-200">
             Kayıt ol
           </Link>
         </>

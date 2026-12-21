@@ -1,4 +1,4 @@
-// Çalışma Gezegeni - veritabanı şeması (SQLite)
+// Focus Planet - veritabanı şeması (SQLite)
 // Bağlantı adresi (DATABASE_URL) prisma.config.ts dosyasında okunur.
 
 generator client {
@@ -16,8 +16,11 @@ model User {
   name         String
   email        String   @unique
   passwordHash String // Şifrenin kendisi değil, hash'i saklanır
-  grade        Int // Sınıf seviyesi: 9, 10, 11 veya 12 (uygulama tarafında doğrulanır)
+  grade        Int // Sınıf seviyesi: 1-12 (1-4 ilkokul, 5-8 ortaokul, 9-12 lise; uygulama tarafında doğrulanır)
   createdAt    DateTime @default(now())
+  // Gezegen görünümü (src/lib/planet-look.ts). Seçenek toplam puanla açılır; sunucu kontrol eder.
+  planetSkin   String   @default("altin") // doku: altin, okyanus, orman, buz, lav, nebula
+  planetRing   String   @default("yok") // halka: yok, ince, genis, kristal
 
   studySessions StudySession[]
   domes         Dome[]

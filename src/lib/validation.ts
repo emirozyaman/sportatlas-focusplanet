@@ -1,6 +1,8 @@
 // Form doğrulama kuralları ve Türkçe hata mesajları.
 // Bu dosya hem sunucuda hem istemcide import edilebilir (sadece tipleri ve saf fonksiyonlar var).
 
+import { isGrade, MAX_GRADE, MIN_GRADE } from "@/lib/school";
+
 export type FieldErrors = {
   name?: string;
   email?: string;
@@ -52,8 +54,8 @@ export function validateSignup(input: {
   const gradeRaw = String(input.grade ?? "");
   const grade = Number(gradeRaw);
   if (!gradeRaw) errors.grade = "Sınıf seviyeni seçmelisin.";
-  else if (!Number.isInteger(grade) || grade < 9 || grade > 12) {
-    errors.grade = "Sınıf seviyesi 9, 10, 11 veya 12 olmalı.";
+  else if (!isGrade(grade)) {
+    errors.grade = `Sınıf seviyesi ${MIN_GRADE} ile ${MAX_GRADE} arasında olmalı.`;
   }
 
   return { errors, hasErrors: Object.keys(errors).length > 0, data: { name, email, password, grade } };

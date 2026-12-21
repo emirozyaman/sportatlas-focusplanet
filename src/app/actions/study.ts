@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { DEMO_BONUS_MINUTES, isDemoMode } from "@/lib/demo";
 import { hitLimit, LIMITS } from "@/lib/rate-limit";
-import { isSubject } from "@/lib/subjects";
+import { isSubjectForGrade } from "@/lib/subjects";
 import { computeMinutes, type FinishFormState, type StartFormState } from "@/lib/study-rules";
 
 const ALREADY_RUNNING = "Zaten devam eden bir çalışman var. Önce onu bitirmelisin.";
@@ -22,7 +22,8 @@ export async function startSession(_prev: StartFormState, formData: FormData): P
   const values = { subject, topic };
 
   const errors: { subject?: string; topic?: string } = {};
-  if (!isSubject(subject)) errors.subject = "Lütfen listeden bir ders seç.";
+  // Ders, öğrencinin sınıfında okutulan derslerden biri olmalı (menüde gizlemek güvenlik sağlamaz)
+  if (!isSubjectForGrade(subject, user.grade)) errors.subject = "Lütfen listeden bir ders seç.";
   if (topic.length < 2) errors.topic = "Konu en az 2 karakter olmalı. Örnek: Üslü Sayılar";
   else if (topic.length > 100) errors.topic = "Konu en fazla 100 karakter olabilir.";
   if (errors.subject || errors.topic) return { errors, values };

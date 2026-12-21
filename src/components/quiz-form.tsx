@@ -103,7 +103,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
   return (
     <div>
       {restored && (
-        <p className="mb-4 rounded-xl border border-indigo-400/30 bg-indigo-500/10 px-4 py-3 text-sm text-indigo-100">
+        <p className="pf-card-sm mb-4 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
           Daha önce işaretlediğin cevaplar geri getirildi.
         </p>
       )}
@@ -113,18 +113,18 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
             <fieldset
               id={`soru-${i}`}
               disabled={pending}
-              className="scroll-mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5"
+              className="pf-card scroll-mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5"
             >
               <legend className="sr-only">{i + 1}. soru</legend>
               <p className="font-semibold">
-                <span className="mr-2 text-indigo-300">{i + 1}.</span>
+                <span className="mr-2 text-amber-300">{i + 1}.</span>
                 {q.question}
               </p>
               <div className="mt-3 space-y-2">
                 {q.options.map((option, k) => (
                   <label
                     key={k}
-                    className="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-slate-900/60 px-3 py-3 text-sm transition-colors hover:border-white/30 has-[:checked]:border-indigo-400 has-[:checked]:bg-indigo-500/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-300"
+                    className="pf-card-sm flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-zinc-900/60 px-3 py-3 text-sm transition-colors hover:border-white/30 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-500/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-amber-300"
                   >
                     <input
                       type="radio"
@@ -134,7 +134,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
                       onChange={() => choose(i, k)}
                       className="sr-only"
                     />
-                    <span className="font-bold text-indigo-300">{OPTION_LABELS[k]})</span>
+                    <span className="font-bold text-amber-300">{OPTION_LABELS[k]})</span>
                     <span className="min-w-0 break-words">{option}</span>
                   </label>
                 ))}
@@ -145,21 +145,21 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
       </ol>
 
       {/* Altta sabit gönderme çubuğu: telefonda da hep ulaşılabilir */}
-      <div className="sticky bottom-0 -mx-4 mt-6 border-t border-white/10 bg-slate-950/95 px-4 pb-4 pt-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 mt-6 border-t border-white/10 bg-zinc-950/95 px-4 pb-4 pt-3 backdrop-blur">
         <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="text-slate-300" aria-live="polite">
+          <span className="text-zinc-300" aria-live="polite">
             {answered}/{questions.length} soru cevaplandı
           </span>
           <span className="h-2 w-32 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
             <span
-              className="block h-full rounded-full bg-indigo-400 transition-all"
+              className="block h-full rounded-full bg-amber-400 transition-all"
               style={{ width: `${(answered / questions.length) * 100}%` }}
             />
           </span>
         </div>
 
         {confirmEmpty && (
-          <div role="alert" className="mb-3 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-100">
+          <div role="alert" className="pf-card-sm mb-3 rounded-xl border border-orange-400/30 bg-orange-500/10 p-3 text-sm text-orange-100">
             <p>
               {empty} soruyu boş bıraktın. Boş sorular yanlış sayılır ve gönderdikten sonra değiştiremezsin.
             </p>
@@ -167,7 +167,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
               <a
                 href={`#soru-${firstEmpty}`}
                 onClick={() => setConfirmEmpty(false)}
-                className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-white/20 px-3 font-medium hover:bg-white/10"
+                className="flex min-h-11 flex-1 items-center justify-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-3 font-medium hover:bg-white/10"
               >
                 Sorulara dön
               </a>
@@ -175,7 +175,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
                 type="button"
                 onClick={send}
                 disabled={pending}
-                className="min-h-11 flex-1 rounded-xl bg-amber-500 px-3 font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
+                className="min-h-11 flex-1 pf-btn pf-btn-orange rounded-xl bg-orange-500 px-3 font-semibold text-zinc-950 hover:bg-orange-400 disabled:opacity-60"
               >
                 Yine de gönder
               </button>
@@ -184,7 +184,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
         )}
 
         {error && (
-          <p role="alert" className="mb-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          <p role="alert" className="pf-card-sm mb-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
             {error}
           </p>
         )}
@@ -193,7 +193,7 @@ export function QuizForm({ sessionId, questions }: { sessionId: string; question
           type="button"
           onClick={onSubmit}
           disabled={pending}
-          className="min-h-12 w-full rounded-xl bg-emerald-500 px-4 text-base font-semibold text-slate-950 transition-colors hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-12 w-full pf-btn pf-btn-emerald rounded-xl bg-emerald-500 px-4 text-base font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Kontrol ediliyor..." : "Gönder"}
         </button>

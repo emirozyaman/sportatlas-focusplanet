@@ -2,6 +2,7 @@ import "server-only";
 import { io } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getPlanet } from "@/lib/planet";
+import { levelInfo, schoolLevelOf, type SchoolLevel } from "@/lib/school";
 import {
   LEADERBOARD_SIZE,
   pointsToNextRank,
@@ -22,16 +23,19 @@ export type LeaderboardEntry = {
   isMe: boolean;
 };
 
-// Bu haftaki puanı olan tüm öğrenciler, sıralı. grade verilirse sadece o sınıf.
-// Puan = bu hafta (Pazartesi 00:00'dan beri) kazanılan kubbelerin puan toplamı.
-async function getWeeklyRanking(grade: number | null) {
+// Bu haftaki puanı olan tüm öğrenciler, sıralı. level verilirse sadece o okul düzeyi (ör. lise: 9-12).
+// Puan = bu hafta (Pazartesi 00:00'dan beri) kazanılan uyduların puan toplamı.
+async function getWeeklyRanking(level: SchoolLevel | null) {
   // io(): "şu an" bilgisi istek anında okunmalı (Next.js kuralı)
   await io();
   const week = weekRange(new Date());
   const thisWeek = { gte: week.start, lt: week.end };
 
   const users = await prisma.user.findMany({
-    where: { ...(grade !== null ? { grade } : {}), domes: { some: { createdAt: thisWeek } } },
+    where: {
+      ...(level !== null ? { grade: { in: [...levelInfo(level).grades] } } : {}),
+      domes: { some: { createdAt: thisWeek } },
+    },
     // Sadece gereken alanlar seçilir: e-posta ve şifre özeti bu sorguya hiç girmez
     select: { id: true, name: true, grade: true, domes: { where: { createdAt: thisWeek }, select: { score: true } } },
   });
@@ -50,11 +54,11 @@ async function getWeeklyRanking(grade: number | null) {
 
 export type MyStanding =
   | { status: "ranked"; rank: number; score: number; domeCount: number; pointsToNext: number | null; inList: boolean }
-  | { status: "no_points" } // bu hafta henüz kubbe/puan yok
-  | { status: "other_grade" }; // filtre başka bir sınıfı gösteriyor
+  | { status: "no_points" } // bu hafta henüz uydu/puan yok
+  | { status: "other_level" }; // filtre başka bir okul düzeyini gösteriyor
 
-export async function getLeaderboard(viewer: { id: string; grade: number }, grade: number | null) {
-  const { week, ranked } = await getWeeklyRanking(grade);
+export async function getLeaderboard(viewer: { id: string; grade: number }, level: SchoolLevel | null) {
+  const { week, ranked } = await getWeeklyRanking(level);
 
   const toEntry = (e: (typeof ranked)[number]): LeaderboardEntry => ({
     userId: e.userId,
@@ -70,8 +74,8 @@ export async function getLeaderboard(viewer: { id: string; grade: number }, grad
 
   let me: MyStanding;
   let myEntry: LeaderboardEntry | null = null; // listede yoksa en altta ayrıca gösterilir
-  if (grade !== null && viewer.grade !== grade) {
-    me = { status: "other_grade" };
+  if (level !== null && schoolLevelOf(viewer.grade) !== level) {
+    me = { status: "other_level" };
   } else {
     const index = ranked.findIndex((e) => e.userId === viewer.id);
     if (index === -1) {
@@ -99,7 +103,7 @@ function weekLabel(week: WeekRange) {
 }
 
 // Başka bir öğrencinin gezegeni (salt okunur). Yalnızca herkese açık bilgiler döner:
-// kısa isim, sınıf, kubbeler ve bu haftaki sıra. E-posta gibi hiçbir kişisel bilgi sorguya girmez.
+// kısa isim, sınıf, uydular ve bu haftaki sıra. E-posta gibi hiçbir kişisel bilgi sorguya girmez.
 export async function getPublicPlanet(targetId: string) {
   const user = await prisma.user.findUnique({
     where: { id: targetId },

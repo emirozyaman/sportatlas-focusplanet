@@ -9,12 +9,12 @@ import { getStats } from "@/lib/stats";
 import { formatMinutes } from "@/lib/stats-rules";
 import { MIN_DOME_MINUTES } from "@/lib/study-rules";
 
-export const metadata: Metadata = { title: "İstatistiklerim | Çalışma Gezegeni" };
+export const metadata: Metadata = { title: "İstatistiklerim | Focus Planet" };
 
 const scoreFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
 const navLink =
-  "inline-flex min-h-11 items-center text-sm text-slate-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300";
+  "inline-flex min-h-11 items-center text-sm text-zinc-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300";
 
 function Tile({
   icon,
@@ -30,13 +30,13 @@ function Tile({
   className?: string;
 }) {
   return (
-    <div className={`rounded-2xl border border-white/10 bg-white/5 p-4 ${className}`}>
-      <p className="flex items-center gap-2 text-sm text-slate-300">
+    <div className={`pf-card rounded-2xl border border-white/10 bg-white/5 p-4 ${className}`}>
+      <p className="flex items-center gap-2 text-sm text-zinc-300">
         <span aria-hidden="true">{icon}</span>
         {label}
       </p>
       <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
+      {hint && <p className="mt-0.5 text-xs text-zinc-400">{hint}</p>}
     </div>
   );
 }
@@ -46,7 +46,7 @@ function StreakCard({ current, longest, studiedToday }: { current: number; longe
   return (
     <section
       aria-labelledby="seri-baslik"
-      className={`rounded-2xl border p-5 sm:p-6 ${
+      className={`pf-card rounded-2xl border p-5 sm:p-6 ${
         active ? "border-orange-400/40 bg-gradient-to-br from-orange-500/20 via-rose-500/10 to-transparent" : "border-white/10 bg-white/5"
       }`}
     >
@@ -55,7 +55,7 @@ function StreakCard({ current, longest, studiedToday }: { current: number; longe
           🔥
         </span>
         <div className="min-w-0">
-          <h2 id="seri-baslik" className="text-sm font-medium text-slate-200">
+          <h2 id="seri-baslik" className="text-sm font-medium text-zinc-200">
             Çalışma serin
           </h2>
           <p className="text-3xl font-bold tabular-nums sm:text-4xl">
@@ -64,14 +64,14 @@ function StreakCard({ current, longest, studiedToday }: { current: number; longe
         </div>
       </div>
 
-      <p className="mt-3 text-sm text-slate-100">
+      <p className="mt-3 text-sm text-zinc-100">
         {active
           ? studiedToday
             ? "Bugünkü çalışmanı yaptın, serin devam ediyor. Harika!"
             : "Serin devam ediyor ama bugün henüz çalışmadın. Kaybetmemek için bugün çalış!"
           : "Şu an aktif bir serin yok. Bugün çalışarak yeni bir seri başlat!"}
       </p>
-      <p className="mt-2 text-xs text-slate-300">
+      <p className="mt-2 text-xs text-zinc-300">
         En uzun serin: <span className="font-semibold text-white">{longest} gün</span> · Seri için günde en az bir çalışma
         gerekir (en az {MIN_DOME_MINUTES} dk). Günler Türkiye saatine göre sayılır.
       </p>
@@ -88,19 +88,19 @@ async function StatsContent({ searchParams }: { searchParams: Promise<{ [key: st
 
   if (!stats.hasData) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center" aria-labelledby="bos-baslik">
+      <section className="pf-card rounded-2xl border border-white/10 bg-white/5 p-8 text-center" aria-labelledby="bos-baslik">
         <div className="text-5xl" aria-hidden="true">
           📊
         </div>
         <h2 id="bos-baslik" className="mt-3 text-xl font-bold">
           Henüz çalışma kaydın yok
         </h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-slate-300">
+        <p className="mx-auto mt-2 max-w-sm text-sm text-zinc-300">
           İlk çalışmanı bitirdiğinde süren, serin ve derslere göre dağılımın burada görünecek.
         </p>
         <Link
           href="/panel"
-          className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo-500 px-6 text-base font-semibold text-white transition-colors hover:bg-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="mt-5 inline-flex min-h-12 items-center justify-center pf-btn rounded-xl bg-amber-500 px-6 text-base font-semibold text-zinc-950 transition-colors hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           ▶ İlk çalışmamı başlat
         </Link>
@@ -122,9 +122,9 @@ async function StatsContent({ searchParams }: { searchParams: Promise<{ [key: st
         />
         <Tile
           icon="🪐"
-          label="Toplam kubbe"
+          label="Toplam uydu"
           value={String(totals.domeCount)}
-          hint={totals.domeCount > 0 ? `${scoreFormat.format(totals.totalScore)} puan` : "Henüz kubbe yok"}
+          hint={totals.domeCount > 0 ? `${scoreFormat.format(totals.totalScore)} puan` : "Henüz uydu yok"}
         />
         <Tile
           icon="🎯"
@@ -159,7 +159,7 @@ export default function StatsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-6 text-white">
+    <main className="min-h-screen px-4 py-6 text-white">
       <div className="mx-auto w-full max-w-2xl">
         <nav className="mb-2 flex items-center justify-between gap-3" aria-label="Sayfa gezintisi">
           <Link href="/panel" className={navLink}>

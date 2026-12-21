@@ -11,20 +11,20 @@ function AccuracyCell({ item }: { item: HistoryItem }) {
     return (
       <>
         <span className="font-semibold">%{Math.round(item.accuracy * 100)}</span>{" "}
-        <span className="text-slate-300">
+        <span className="text-zinc-300">
           ({item.correctCount}/{item.total})
         </span>
       </>
     );
   }
   if (item.status === "AWAITING_QUIZ") return <span className="text-amber-200">Test bekliyor</span>;
-  return <span className="text-slate-400">—</span>;
+  return <span className="text-zinc-400">—</span>;
 }
 
 function DomeCell({ item }: { item: HistoryItem }) {
   if (item.dome) {
     const { color } = subjectStyle(item.subject);
-    // Gezegendeki kubbe boyutuyla orantılı küçük bir daire
+    // Gezegendeki uydu boyutuyla orantılı küçük bir daire
     const size = 8 + DOME_RADIUS[item.dome.size];
     return (
       <span className="flex items-center gap-2">
@@ -40,14 +40,14 @@ function DomeCell({ item }: { item: HistoryItem }) {
         />
         <span>
           <span className="font-semibold">{DOME_SIZE_LABELS[item.dome.size]}</span>{" "}
-          <span className="text-slate-300">· {scoreFormat.format(item.dome.score)} puan</span>
+          <span className="text-zinc-300">· {scoreFormat.format(item.dome.score)} puan</span>
         </span>
       </span>
     );
   }
-  if (item.status === "TOO_SHORT") return <span className="text-slate-400">Yok ({MIN_DOME_MINUTES} dk&apos;dan kısa)</span>;
-  if (item.status === "AWAITING_QUIZ") return <span className="text-slate-300">Testi çözünce</span>;
-  return <span className="text-slate-400">—</span>;
+  if (item.status === "TOO_SHORT") return <span className="text-zinc-400">Yok ({MIN_DOME_MINUTES} dk&apos;dan kısa)</span>;
+  if (item.status === "AWAITING_QUIZ") return <span className="text-zinc-300">Testi çözünce</span>;
+  return <span className="text-zinc-400">—</span>;
 }
 
 export function HistoryList({
@@ -63,8 +63,8 @@ export function HistoryList({
 }) {
   const href = (p: number) => `/istatistik?sayfa=${p}#gecmis`;
   const linkClass =
-    "flex min-h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-medium text-slate-100 transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300";
-  const disabledClass = "flex min-h-11 items-center rounded-xl border border-white/10 px-4 text-sm text-slate-500";
+    "flex min-h-11 items-center pf-btn pf-btn-ghost rounded-xl border border-white/20 px-4 text-sm font-medium text-zinc-100 transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300";
+  const disabledClass = "flex min-h-11 items-center rounded-xl border border-white/10 px-4 text-sm text-zinc-500";
 
   return (
     <section id="gecmis" className="scroll-mt-4" aria-labelledby="gecmis-baslik">
@@ -72,19 +72,19 @@ export function HistoryList({
         <h2 id="gecmis-baslik" className="text-lg font-semibold">
           Geçmiş çalışmalar
         </h2>
-        <p className="text-sm text-slate-400">{total} çalışma</p>
+        <p className="text-sm text-zinc-400">{total} çalışma</p>
       </div>
 
       <ul className="space-y-3">
         {items.map((item) => {
           const { emoji, color } = subjectStyle(item.subject);
           return (
-            <li key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <li key={item.id} className="pf-card-sm rounded-xl border border-white/10 bg-white/5 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-400">{item.dateLabel}</p>
+                  <p className="text-xs text-zinc-400">{item.dateLabel}</p>
                   <p className="break-words font-medium">{item.topic}</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-200">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-sm text-zinc-200">
                     <span aria-hidden="true">{emoji}</span>
                     <span style={{ color }}>{item.subject}</span>
                   </p>
@@ -94,13 +94,13 @@ export function HistoryList({
 
               <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-white/10 pt-3 text-sm">
                 <div>
-                  <dt className="text-xs text-slate-400">Doğruluk</dt>
+                  <dt className="text-xs text-zinc-400">Doğruluk</dt>
                   <dd>
                     <AccuracyCell item={item} />
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-400">Kazanılan kubbe</dt>
+                  <dt className="text-xs text-zinc-400">Kazanılan uydu</dt>
                   <dd>
                     <DomeCell item={item} />
                   </dd>
@@ -110,7 +110,7 @@ export function HistoryList({
               {(item.status === "COMPLETED" || item.status === "AWAITING_QUIZ") && (
                 <Link
                   href={`/test/${item.id}`}
-                  className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-indigo-200 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+                  className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-amber-200 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 >
                   {item.status === "COMPLETED" ? "Sonucu gör →" : "Soruları aç →"}
                 </Link>
@@ -131,7 +131,7 @@ export function HistoryList({
               ← Önceki
             </span>
           )}
-          <span className="text-sm text-slate-300" aria-current="page">
+          <span className="text-sm text-zinc-300" aria-current="page">
             Sayfa {page} / {pageCount}
           </span>
           {page < pageCount ? (

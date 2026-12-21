@@ -44,7 +44,7 @@ export function clearLoginFailures(key: string) {
 }
 
 // ---- 2) Genel amaçlı sınırlayıcı ----
-// Kötüye kullanımı sınırlar: kayıt seli, soru üretimi (Gemini maliyeti), art arda oturum başlatma.
+// Kötüye kullanımı sınırlar: kayıt seli, soru üretimi (yapay zeka maliyeti), art arda oturum başlatma.
 const buckets = (globalForLimiter.rateBuckets ??= new Map<string, Entry>());
 
 export type LimitResult = { allowed: true } | { allowed: false; retryAfterMinutes: number };

@@ -1,9 +1,10 @@
 import "server-only";
 import { io } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { generateQuestions, QuizGenerationError } from "@/lib/gemini";
+import { generateQuestions, QuizGenerationError } from "@/lib/openrouter";
 import { isDomeSize, type DomeSize } from "@/lib/dome-rules";
 import { getPlanet, type PlanetDome } from "@/lib/planet";
+import { newlyUnlocked, type PlanetLook, type Unlockable } from "@/lib/planet-look";
 import { hitLimit, LIMITS } from "@/lib/rate-limit";
 import { readStoredQuestions, toPublicQuestions, type Answers, type PublicQuestion } from "@/lib/quiz-format";
 
@@ -28,6 +29,8 @@ export type QuizResult = {
   domeId: string;
   items: ResultItem[];
   planet: PlanetDome[];
+  look: PlanetLook; // gezegenin seçili dokusu ve halkası
+  unlocked: Unlockable[]; // bu testin puanıyla yeni açılan dokular/halkalar
 };
 
 export type QuizPageData =
@@ -40,7 +43,7 @@ export type QuizPageData =
 type GenerationOutcome = { ok: true } | { ok: false; message: string };
 
 // Aynı oturum için aynı anda gelen birden fazla istek (örn. sayfa iki kez açıldı) tek bir
-// Gemini çağrısını paylaşır. Böylece gereksiz API harcaması ve çift soru seti oluşmaz.
+// yapay zeka çağrısını paylaşır. Böylece gereksiz API harcaması ve çift soru seti oluşmaz.
 const globalForQuiz = globalThis as unknown as { quizInflight?: Map<string, Promise<GenerationOutcome>> };
 const inflight = (globalForQuiz.quizInflight ??= new Map<string, Promise<GenerationOutcome>>());
 
@@ -79,7 +82,7 @@ async function generateAndStore(input: {
 // Dönen veride SADECE soru ve şıklar vardır; doğru cevaplar bu fonksiyondan çıkmaz.
 export async function getQuizPageData(input: { userId: string; grade: number; sessionId: string }): Promise<QuizPageData> {
   // io(): bu satırdan sonrası sayfa önceden hazırlanırken (prerender/prefetch) ÇALIŞMAZ,
-  // sadece gerçek bir istekte çalışır. Aksi halde istemeden Gemini çağrılabilirdi.
+  // sadece gerçek bir istekte çalışır. Aksi halde istemeden yapay zeka çağrılabilirdi.
   await io();
 
   const session = await prisma.studySession.findFirst({
@@ -120,6 +123,9 @@ export async function getQuizPageData(input: { userId: string; grade: number; se
         domeId: dome.id,
         items: full.map((q, i) => ({ ...q, answer: answers[i] ?? null })),
         planet: planet.domes,
+        look: planet.look,
+        // Bu uydudan önceki toplam ile şimdiki toplam arasında kalan kilitler açılmıştır
+        unlocked: newlyUnlocked(Math.round((planet.totalScore - dome.score) * 100) / 100, planet.totalScore),
       };
     }
     // Gönderilmemişse: SADECE soru ve şıklar (doğru cevap yok)
@@ -129,7 +135,7 @@ export async function getQuizPageData(input: { userId: string; grade: number; se
 
   let pending = inflight.get(input.sessionId);
   if (!pending) {
-    // Her soru üretimi Gemini'ye (ücretli/kotalı) gider: sürekli yenileyerek kotayı tüketmeyi sınırla
+    // Her soru üretimi yapay zeka'ye (ücretli/kotalı) gider: sürekli yenileyerek kotayı tüketmeyi sınırla
     const limit = hitLimit("quiz-generation", input.userId, LIMITS.quizGeneration.max, LIMITS.quizGeneration.windowMs);
     if (!limit.allowed) {
       return {

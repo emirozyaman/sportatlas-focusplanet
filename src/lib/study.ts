@@ -17,7 +17,7 @@ export type RecentSession = {
   endedAt: Date | null;
   durationMinutes: number | null;
   status: string;
-  dome: { size: string; score: number } | null; // test çözüldüyse kazanılan kubbe
+  dome: { size: string; score: number } | null; // test çözüldüyse kazanılan uydu
 };
 
 // Panelin ihtiyaç duyduğu çalışma verileri

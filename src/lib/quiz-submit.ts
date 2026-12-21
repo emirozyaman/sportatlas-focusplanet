@@ -16,7 +16,7 @@ class Rollback extends Error {
 
 const ALREADY_SUBMITTED = "Bu test zaten gönderilmiş. Sonucun aşağıda.";
 
-// Öğrencinin cevaplarını kontrol eder, puanı hesaplar, kubbeyi oluşturup gezegene yerleştirir.
+// Öğrencinin cevaplarını kontrol eder, puanı hesaplar ve uyduyu oluşturur.
 // Hepsi TEK veritabanı işleminde yapılır: ya hepsi olur ya hiçbiri (yarım kalan kayıt olmaz).
 export async function submitQuizAnswers(input: {
   userId: string;
@@ -59,7 +59,7 @@ export async function submitQuizAnswers(input: {
       });
       if (claimed.count === 0) throw new Rollback({ ok: false, message: ALREADY_SUBMITTED, alreadySubmitted: true });
 
-      // Kubbe için gezegendeki boş yeri bul
+      // Eski yüzey yerleşimi için konum (artık kullanılmıyor: uydular yörüngede, planet.tsx dizer; sütun veritabanında zorunlu)
       const existing: PlacedDome[] = (
         await tx.dome.findMany({ where: { userId: input.userId }, select: { positionX: true, positionY: true, size: true } })
       )
@@ -67,7 +67,7 @@ export async function submitQuizAnswers(input: {
         .map((d) => ({ x: d.positionX, y: d.positionY, size: d.size as PlacedDome["size"] }));
       const position = pickDomePosition(existing, size);
 
-      // Dome.sessionId benzersiz: aynı oturum için ikinci kubbe veritabanı seviyesinde de engellenir
+      // Dome.sessionId benzersiz: aynı oturum için ikinci uydu veritabanı seviyesinde de engellenir
       await tx.dome.create({
         data: {
           userId: input.userId,
@@ -89,7 +89,7 @@ export async function submitQuizAnswers(input: {
     return { ok: true };
   } catch (error) {
     if (error instanceof Rollback) return error.result;
-    // İkinci bir kubbe oluşturmaya çalışılırsa (nadir yarış durumu) bu da "zaten gönderilmiş" demektir
+    // İkinci bir uydu oluşturmaya çalışılırsa (nadir yarış durumu) bu da "zaten gönderilmiş" demektir
     if ((error as { code?: string }).code === "P2002") {
       return { ok: false, message: ALREADY_SUBMITTED, alreadySubmitted: true };
     }
