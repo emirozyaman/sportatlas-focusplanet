@@ -15,7 +15,7 @@ export function GeneratingQuiz() {
       <div>
         <h2 className="animate-pulse text-2xl font-bold motion-reduce:animate-none">Sorular hazırlanıyor...</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm text-zinc-300">
-          Konuna ve sınıf seviyene uygun 10 soru hazırlanıyor. Bu 1 dakika kadar sürebilir, sayfayı kapatma.
+          Konuna ve sınıf seviyene uygun 10 soru hazırlanıyor. Yoğun saatlerde birkaç dakika sürebilir, sayfayı kapatma.
         </p>
       </div>
     </div>

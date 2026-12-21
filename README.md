@@ -1,139 +1,114 @@
 # Focus Planet
 
-- **Takım Adı:** SportAtlas
-- **Takım Numarası:** Group 12
-- **Takım Üyeleri:** Hakan Çalışkan, Emir Özyaman, Abdullah Can Şencan
-- **Canlı Uygulama URL:** https://group12.gdgoncampusyu.com
+İlkokul, ortaokul ve lise öğrencileri (1–12. sınıf) için ders çalışma uygulaması. Öğrenci çalıştığı süreyi ölçer, sonra çalıştığı konudan yapay zekânın hazırladığı 10 soruluk bir test çözer. Kazandığı puan, gezegeninin yörüngesine yerleşen bir **uyduya** dönüşür.
 
+Ekip: Hakan Çalışkan, Emir Özyaman, Abdullah Can Şencan
 
+## Özellikler
 
+- **Çalışma kronometresi:** Süreyi sunucu ölçer. 10 dakikadan kısa çalışmalar uydu kazandırmaz, 180 dakikadan uzun çalışmalar 180 sayılır.
+- **Yapay zekâ ile test:** Ders, konu ve sınıfa uygun 10 soru (3 kolay, 4 orta, 3 zor). Doğru cevaplar test bitene kadar tarayıcıya gönderilmez.
+- **Puan:** `puan = süre (dakika, en fazla 180) × doğruluk oranı`. Uydu boyutu: 20 puandan az küçük, 20–60 orta, 60 ve üstü büyük.
+- **Sınıfa göre dersler:** Menüde sadece öğrencinin sınıfında okutulan dersler görünür (ör. 3. sınıfta Hayat Bilgisi ve Fen Bilimleri, lisede Fizik ve Kimya).
+- **Gezegenimi kişiselleştir:** Toplam puan arttıkça yeni dokular (Okyanus, Orman, Buz, Lav, Nebula) ve halkalar açılır.
+- **Haftalık liderlik:** İlkokul, Ortaokul, Lise ve Tümü grupları. Listede sadece ad ve soyadın baş harfi görünür.
+- **İstatistikler:** Toplam süre, seri, ders dağılımı ve geçmiş çalışmalar.
 
-## Test / Demo Hesabı
+## Kurulum (kendi bilgisayarında)
 
-Uygulamada kayıt ve giriş vardır. Jüri için hazır hesap:
+Gerekenler: [Node.js](https://nodejs.org) 22 veya üzeri.
 
-- **Kullanıcı adı / E-posta:** `juri@example.com`
-- **Şifre:** `JuriHesabi2026`
+1. Proje klasöründe `.env` adlı bir dosya oluştur ve aşağıdaki "Ayarlar" bölümündeki içeriği yapıştır. `OPENROUTER_API_KEY` değerine kendi anahtarını yaz.
+   ```powershell
+   notepad .env
+   ```
+2. Paketleri yükle ve veritabanını oluştur:
+   ```powershell
+   npm install
+   npx prisma migrate deploy
+   ```
+3. Uygulamayı başlat ve tarayıcıda http://localhost:3000 adresini aç:
+   ```powershell
+   npm run dev
+   ```
 
-Bu hesap `npm run db:seed-demo` komutuyla oluşturulur (aşağıdaki kurulum adımlarında var; komut tekrar çalıştırılabilir). Hesap **boş** başlar: puan ya da liderlik verisi eklenmez. İsterseniz "Kayıt ol" sayfasından kendi hesabınızı da açabilirsiniz.
+İsteğe bağlı: `npm run db:seed-demo` hazır bir örnek hesap oluşturur (`juri@example.com` / `JuriHesabi2026`). Kendi hesabını "Kayıt ol" sayfasından da açabilirsin.
 
-**10 dakika beklemeden denemek için:** Çalışma başladıktan sonra ekranda "🧪 Jüri test aracı" kutusu çıkar (`DEMO_MODE="true"` iken). **"+10 dk ekle"** düğmesine bastıkça sayaca 10 dakika eklenir. Gerçek kullanımda bu düğme yoktur (`DEMO_MODE="false"`).
-
-## Problem ve Çözüm
-
-İlkokul, ortaokul ve lise öğrencilerinin (1-12. sınıf) düzenli ders çalışma alışkanlığı kazanması zordur ve "çalıştım" demek kolaydır. Focus Planet, öğrencinin çalıştığı süreyi sunucuda ölçer, çalıştığı konudan MEB müfredatına uygun 10 soruluk bir test üretir ve **puanı süre × doğruluk yüzdesi** olarak hesaplar: süre kadar, çalışmayı gerçekten öğrenip öğrenmediği de sayılır. Kazanılan puan, öğrencinin kendi gezegenine eklenen bir uyduya dönüşür; toplam puan arttıkça gezegen için yeni dokular (Okyanus, Orman, Buz, Lav, Nebula) ve halkalar açılır, öğrenci gezegenini bunlarla kişiselleştirir; öğrenciler haftalık liderlik tablosunda (İlkokul, Ortaokul, Lise veya Tümü) yarışır ve birbirlerinin gezegenlerini salt okunur görebilir.
-
-## Agentic Mimari
-
-Uygulama tek bir prompt ile metin döndürmez: yapay zekâ çağrısı, sunucuda çalışan çok adımlı ve **doğrulamalı** bir akışın içindedir. Bunu dürüstçe belirtelim: bu bir **araç çağıran (tool-calling) ajan, RAG ya da uzun süreli bellekli bir sistem değildir**. Model, kendi başına araç seçmez; kararlar ve doğrulamalar sunucudaki deterministik kod katmanlarında verilir.
-
-- **Kullanılan LLM Sağlayıcı / Model:** [OpenRouter](https://openrouter.ai) (OpenAI uyumlu API) üzerinden ücretsiz modeller. Önce `z-ai/glm-5.3:free` denenir; hata verir ya da yanıt vermezse sırayla `nvidia/nemotron-3.5-super-vl:free` ve `google/gemma-4-26b-a4b-it:free` yedek olarak kullanılır. Model listesi `.env` içinde `OPENROUTER_MODELS` ile değiştirilebilir. Çağrı yalnızca sunucuda yapılır, API anahtarı tarayıcıya gitmez.
-- **Agent Araçları (Tools):** Modele function-calling ile araç verilmedi. Akışın "araçları" sunucu tarafındaki şu adımlardır:
-  - **Soru üretici (prompt + yapılandırılmış çıktı):** Ders, serbest konu ve sınıf seviyesiyle (ilkokul, ortaokul veya lise) MEB müfredatına uygun, kolaydan zora (3 kolay, 4 orta, 3 zor) 10 soru ister. Cevap **JSON Schema** ile biçimlendirilir.
-  - **Doğrulayıcı (`parseQuestions`):** Gelen cevabı katı kurallarla kontrol eder: tam 10 soru, her soruda tam 4 farklı şık, geçerli doğru şık numarası, açıklama var mı, tekrar eden soru yok, "Hepsi/Hiçbiri" gibi şıklar yok.
-  - **Geri bildirimli yeniden deneme ve yedek modeller:** Cevap geçersizse nedeni modele söylenerek yeniden denenir; model hata verir ya da 60 saniye içinde yanıt vermezse sıradaki modele geçilir. Toplam bekleme en fazla 2 dakikadır; yine olmazsa öğrenciye anlaşılır bir hata gösterilir.
-  - **Şık karıştırıcı:** Doğru şık hep aynı yere düşmesin diye şıklar sunucuda karıştırılır.
-  - **Puanlayıcı ve uydu yerleştirici:** Cevaplar sunucuda puanlanır; uydu boyutu belirlenir ve uydu, gezegenin etrafındaki yörüngelerden birine yerleşip yavaşça döner.
-- **Çok Adımlı Akış:**
-  1. Öğrenci ders ve serbest konu seçip kronometreyi başlatır -> **sunucu** başlangıç zamanını kaydeder; bitirince süre sunucuda hesaplanır (10 dk altı: uydu yok; 180 dk üstü 180 sayılır).
-  2. Sunucu yapay zekâdan (OpenRouter) 10 soruyu üretir -> çıktı doğrulanır (geçersizse geri bildirimle yeniden denenir), şıklar karıştırılır ve veritabanına kaydedilir. Tarayıcıya **yalnızca soru ve şıklar** gider; doğru cevaplar test gönderilene kadar sunucuda kalır.
-  3. Öğrenci cevapları gönderir -> doğruluk sunucuda hesaplanır, **puan = min(dakika, 180) × doğruluk oranı**, uydu boyutu belirlenir (puan < 20 küçük, 20–60 orta, 60 ve üstü büyük) ve uydu gezegenin yörüngesine eklenir; sonuç ve açıklamalar öğrenciye gösterilir.
-
-## Teknoloji Yığını ve Sunucu Yayını
-
-- **Frontend:** Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4; gezegen çizimi SVG ile. Arayüz Türkçe ve mobil uyumludur.
-- **Backend:** Next.js Server Actions ve sunucu bileşenleri (ayrı bir API sunucusu yok). Şifreler scrypt ile hash'lenir, oturum `httpOnly` çerezle tutulur.
-- **Veritabanı:** SQLite (tek dosya) + Prisma 7 (`better-sqlite3` bağdaştırıcısı).
-- **Deploy Yöntemi:** Önerilen yöntem: `next start` sürecini **PM2** ile çalıştırıp önüne **Nginx** ters vekil koymak (adımlar aşağıda). _Gerçek sunucuda farklı bir yöntem kullanıldıysa bu satır güncellenmelidir._
-- **Kullanılan Hazır Template / Starter / MCP (varsa):** `create-next-app` başlangıç şablonu (hazır bir arayüz şablonu kullanılmadı). Geliştirme sürecinde Claude Code (yapay zekâ kodlama asistanı) ve kütüphane belgelerini sorgulamak için Context7 MCP'si kullanıldı. Uygulamanın kendisi MCP kullanmaz.
-
-### Sunucuya yayınlama (PM2 + Nginx önerisi)
-
-Gerekenler: Node.js 22 LTS veya üzeri (en az 20.19), `npm`, PM2 (`npm install -g pm2`), Nginx.
+## Ayarlar (`.env`)
 
 ```bash
-git clone <repo-adresi> calisma-gezegeni && cd calisma-gezegeni
-nano .env                     # "Ortam değişkenleri" bölümündeki içeriği yapıştırıp OPENROUTER_API_KEY'i yazın
-npm install                   # DİKKAT: --omit=dev kullanmayın; derleme için dev paketleri gerekir
-npx prisma migrate deploy     # veritabanı tablolarını oluşturur
-npm run db:seed-demo          # jüri test hesabını oluşturur (tekrar çalıştırılabilir)
-npm run build
-PORT=3000 pm2 start npm --name calisma-gezegeni -- start
-pm2 save
-```
-
-Güncelleme (yeni sürüm çekildiğinde): `git pull && npm install && npx prisma migrate deploy && npm run build && pm2 restart calisma-gezegeni`. `migrate deploy` adımı atlanmamalı: yeni özellikler (ör. gezegen kişiselleştirme) veritabanına yeni alanlar ekler.
-
-Nginx (`/etc/nginx/sites-available/...`) örnek ayarı. Başlıkların hepsi gereklidir: giriş sınırlayıcı gerçek IP'yi `X-Real-IP`'den okur, sunucu işlemleri (Server Actions) `Host` / `X-Forwarded-Host` ile köken kontrolü yapar, çerezin `Secure` olup olmayacağı `X-Forwarded-Proto`'dan anlaşılır:
-
-```nginx
-server {
-    listen 80;
-    server_name groupX.gdgoncampusyu.com;
-
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 150s;  # soru üretimi, yedek modellere geçilirse 2 dakikaya kadar sürebilir
-    }
-}
-```
-
-Yayın notları:
-
-- Site **HTTPS olmadan** (`http://...`) yayınlanıyorsa çerez otomatik olarak `Secure` yapılmaz, giriş çalışır. HTTPS'e geçince `X-Forwarded-Proto: https` ile otomatik `Secure` olur. Gerekirse `.env` içinde `COOKIE_SECURE="true"` / `"false"` ile zorlanabilir.
-- `DATABASE_URL="file:./dev.db"` dosyası, uygulamanın başlatıldığı klasörde oluşur. Öğrenci verisi içerdiği için git'e eklenmez; yedeğini alın (SQLite tek dosyadır).
-- Gerçek kullanımda `DEMO_MODE="false"` yapıp uygulamayı `pm2 restart calisma-gezegeni --update-env` ile yeniden başlatın.
-
-### Ortam değişkenleri (`.env`)
-
-Proje klasöründe `.env` adlı bir dosya oluşturup aşağıdakini yapıştırın. Bu dosya git'e eklenmez; API anahtarını kimseyle paylaşmayın.
-
-```bash
-# Veritabanı (SQLite). Dosya proje klasöründe dev.db olarak oluşur.
+# Veritabanı (SQLite). Proje klasöründe dev.db dosyası olarak oluşur.
 DATABASE_URL="file:./dev.db"
 
 # Zorunlu: OpenRouter API anahtarı (https://openrouter.ai/keys adresinden ücretsiz alınır)
 OPENROUTER_API_KEY=""
 
-# İsteğe bağlı: kullanılacak modeller, virgülle ayrılmış sırayla denenir.
-# Boş bırakılırsa: z-ai/glm-5.3:free, nvidia/nemotron-3.5-super-vl:free, google/gemma-4-26b-a4b-it:free
+# İsteğe bağlı: kullanılacak modeller (virgülle ayrılmış, sırayla denenir).
+# Boş bırakılırsa src/lib/openrouter.ts içindeki varsayılan liste kullanılır.
 # OPENROUTER_MODELS="z-ai/glm-5.3:free,nvidia/nemotron-3.5-super-vl:free"
 
-# Jüri test aracını ("+10 dk ekle" düğmesi) açar. Gerçek kullanımda "false" yapın.
+# "+10 dk ekle" test düğmesini açar (aşağıya bakın). Kapatmak için "false" yap.
 DEMO_MODE="true"
-
-# İsteğe bağlı: oturum çerezinin Secure olup olmayacağını zorlar (normalde otomatik)
-# COOKIE_SECURE="true"
 ```
 
-## Kurulum ve Çalıştırma (Lokal)
+`.env` ve `dev.db` git'e eklenmez. API anahtarını kimseyle paylaşma.
 
-1. Proje klasöründe `.env` dosyasını oluşturup yukarıdaki "Ortam değişkenleri" içeriğini yapıştırın ve `OPENROUTER_API_KEY` değerini girin.
-   - Windows (PowerShell): `notepad .env` (dosya yoksa oluşturmayı sorar)
-   - macOS / Linux: `nano .env`
-2. Bağımlılıkları yükleyin ve uygulamayı başlatın (Node.js 22 LTS veya üzeri önerilir, en az 20.19):
-   - `npm install`
-   - `npx prisma migrate deploy` (veritabanını oluşturur)
-   - `npm run db:seed-demo` (isteğe bağlı: jüri test hesabını oluşturur)
-   - `npm run dev`
-3. Tarayıcıda http://localhost:3000 adresini açın.
+## Soru üretimi nasıl çalışır?
 
-Diğer komutlar: `npm run build` (üretim derlemesi), `npm run start` (derlenmiş uygulamayı çalıştırır), `npm run lint`, `npm run db:studio` (veritabanını tarayıcıda gösterir).
+Sorular [OpenRouter](https://openrouter.ai) üzerinden **ücretsiz** yapay zekâ modelleriyle, sadece sunucuda üretilir (API anahtarı tarayıcıya gitmez).
 
-## Bilinen Kısıtlar (varsa)
+1. Modeller sırayla denenir: GLM 5.3 → Nemotron Super → Gemma 4 (31B, 26B) → Intellect 4 → Nemotron Lightning.
+2. Cevap parça parça (akış olarak) okunur. Model yazmaya devam ettiği sürece beklenir; 60 saniye boyunca hiç cevap gelmezse sıradaki modele geçilir.
+3. Gelen sorular kontrol edilir: tam 10 soru, her soruda 4 farklı şık, tek doğru cevap, açıklama. Uymazsa hata modele söylenerek yeniden denenir.
+4. Bütün modeller meşgulse (429 hatası) birkaç saniye beklenip liste baştan denenir.
+5. Toplam bekleme en fazla **4 dakikadır**. Yine olmazsa öğrenciye anlaşılır bir hata gösterilir; çalışma kaybolmaz, sayfa yenilenerek tekrar denenebilir.
 
+**Bilmen gerekenler:**
+- Ücretsiz modeller sık sık yoğun olur. GLM müsaitse sorular yaklaşık 20 saniyede gelir; Nemotron'a düşülürse 1–3 dakika sürebilir.
+- OpenRouter ücretsiz hesaplarda **günde 50 istek** sınırı uygular. Bir test, modeller meşgulse birkaç istek harcayabilir.
+- Güncel ücretsiz modeller: https://openrouter.ai/models?q=free. Bir model kaldırılırsa listeyi `src/lib/openrouter.ts` içinde ya da `.env`'deki `OPENROUTER_MODELS` ile güncelle.
 
-- **Tool-calling, RAG ve bellek yoktur** (Agentic Mimari bölümüne bakınız). Soru üretimi genelde 15–25 saniye sürer (denemelerde GLM ile yaklaşık 17–20 sn); ilk model yanıt vermezse yedek modellere geçildiği için en çok 2 dakika beklenir. Ücretsiz modeller yoğun saatlerde yavaşlayabilir ya da geçici olarak yanıt vermeyebilir; OpenRouter'ın ücretsiz modellerinde istek sınırları da vardır. Hiçbir model yanıt vermezse öğrenciye anlaşılır bir hata gösterilir ve çalışma kaybolmaz.
-- **Çalışmanın gerçekten yapıldığı doğrulanamaz.** Süre sunucuda ölçülür ve test doğruluğu puana katılır, ancak öğrencinin kronometre açıkken gerçekten çalıştığı bilinemez.
-- **`DEMO_MODE="true"` iken "+10 dk ekle" düğmesi vardır** ve puanları anlamsızlaştırır; yalnızca jüri testi içindir. Gerçek kullanımda kapatılmalıdır.
-- Hız sınırlayıcılar (giriş, kayıt, çalışma başlatma, soru üretimi) **bellekte** tutulur; sunucu yeniden başlayınca sıfırlanır ve yalnızca tek sunucu sürecinde doğru çalışır. IP sınırı için Nginx başlıkları gerekir.
-- Öğrencinin yazdığı çalışma konusu, liderlik tablosundan açılan gezegende diğer öğrencilere de görünür (e-posta ve tam soyad görünmez).
-- E-posta doğrulama, şifre sıfırlama ve liderlik tablosundan çıkma seçeneği yoktur.
-- Formlar, sayfa tarayıcıda tamamen yüklenmeden (JavaScript çalışmadan) gönderilemez.
-- Demo hesabının bilgileri bu dosyada herkese açıktır; yarışma bitince hesabı silin ya da şifresini değiştirin.
+## Test aracı: "+10 dk ekle"
+
+`DEMO_MODE="true"` iken, çalışma başladıktan sonra ekranda bir test kutusu çıkar. **"+10 dk ekle"** düğmesine her basışta sayaca 10 dakika eklenir. Böylece uyduları ve puanları denemek için gerçekten beklemen gerekmez. Bu düğme puanları anlamsızlaştırdığı için gerçek kullanımda `DEMO_MODE="false"` yapılmalıdır.
+
+## Komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `npm run dev` | Geliştirme sunucusunu başlatır (http://localhost:3000) |
+| `npm run build` / `npm run start` | Üretim derlemesi / derlenmiş uygulamayı çalıştırır |
+| `npm run lint` | Kod denetimi |
+| `npm run db:migrate` | Şemayı değiştirdikten sonra yeni veritabanı göçü oluşturur |
+| `npx prisma migrate deploy` | Bekleyen göçleri veritabanına uygular (güncellemeden sonra) |
+| `npm run db:studio` | Veritabanını tarayıcıda gösterir |
+| `npm run db:seed-demo` | Örnek hesabı oluşturur |
+
+## Teknoloji ve proje yapısı
+
+Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 7 + SQLite. Şifreler scrypt ile hash'lenir, oturum `httpOnly` çerezle tutulur. Arayüz Türkçe ve mobil uyumludur.
+
+| Klasör / dosya | İçerik |
+|---|---|
+| `src/app/` | Sayfalar (`panel`, `gezegen`, `liderlik`, `istatistik`, `test`) ve sunucu işlemleri (`actions/`) |
+| `src/components/` | Arayüz parçaları (ör. `planet.tsx` gezegen çizimi, `planet-customizer.tsx` kişiselleştirme) |
+| `src/lib/openrouter.ts` | Yapay zekâ ile soru üretimi |
+| `src/lib/subjects.ts`, `src/lib/school.ts` | Dersler ve sınıf/okul düzeyleri |
+| `src/lib/planet-look.ts` | Gezegen dokuları, halkalar ve kilit puanları |
+| `prisma/schema.prisma` | Veritabanı şeması |
+
+## Sunucuya yayınlama (ileride)
+
+Uygulama tek bir Node.js sürecidir. Bir Linux sunucuda `npm install && npx prisma migrate deploy && npm run build` ve ardından `npm run start` (ör. PM2 ile) yeterlidir. Önüne Nginx konursa:
+
+- `proxy_read_timeout` en az `260s` olmalı (soru üretimi 4 dakikaya kadar sürebilir).
+- `Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Host` ve `X-Forwarded-Proto` başlıkları iletilmeli (giriş sınırlayıcı ve güvenli çerez bunlara bakar).
+
+SQLite tek bir dosyadır. Verilerin kalıcı olması için sunucunun diski kalıcı olmalı; dosyanın düzenli yedeğini al.
+
+## Bilinen kısıtlar
+
+- Öğrencinin kronometre açıkken gerçekten çalıştığı doğrulanamaz; test doğruluğu bunu kısmen dengeler.
+- Hız sınırlayıcılar bellekte tutulur; sunucu yeniden başlayınca sıfırlanır.
+- E-posta doğrulama ve şifre sıfırlama yoktur.
+- Öğrencinin yazdığı çalışma konusu, liderlikten açılan gezegende diğer öğrencilere de görünür.

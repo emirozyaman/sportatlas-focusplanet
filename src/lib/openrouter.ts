@@ -8,20 +8,27 @@ import { schoolLevelOf } from "@/lib/school";
 
 const PLACEHOLDER_KEY = "buraya-kendi-anahtarini-yaz";
 const API_URL = "https://openrouter.ai/api/v1/chat/completions";
-// Tek bir istek en fazla bu kadar beklenir. Ölçüm: ücretsiz Nemotron 10 soruyu ~40 sn'de üretiyor.
-// Toplam bekleme en fazla 2 dakikadır (tüm modeller ve denemeler dahil).
+// Cevap "akış" (stream) olarak parça parça okunur. Model yazmaya devam ettiği sürece beklenir;
+// sadece hiç ses çıkmazsa vazgeçilir. Böylece yavaş ama çalışan modeller yarıda kesilmez.
+// Ölçümler (Aralık 2026, 10 soru): GLM ~17 sn (müsaitse), Nemotron Super ~55 sn, Nemotron Lightning ~105 sn.
+const SILENCE_TIMEOUT_MS = 60_000; // modelden bu kadar süre hiç parça gelmezse vazgeç (ilk parça dahil)
+// Toplam bekleme en fazla 4 dakikadır (tüm modeller, denemeler ve turlar dahil).
 // DİKKAT (yayında): Nginx gibi bir ters vekil (reverse proxy) varsayılan olarak 60 sn'de bağlantıyı
-// keser; sunucuda proxy_read_timeout değerini en az 150s yapın.
-const REQUEST_TIMEOUT_MS = 60_000;
-const TOTAL_BUDGET_MS = 120_000;
-const MIN_ATTEMPT_MS = 20_000; // bundan az süre kaldıysa yeni denemeye başlama
-// Modeller bu sırayla denenir: ilki hata verirse (kota, zaman aşımı, geçersiz cevap) sıradakine geçilir.
-// Yeni bir yedek model eklemek için listenin sonuna ekle.
-// Ölçümler (10 soru): Nemotron ~40-60 sn, GLM ~17 sn, Gemma test sırasında yoğunluktan (429) cevap vermedi.
+// keser; sunucuda proxy_read_timeout değerini en az 260s yapın.
+const TOTAL_BUDGET_MS = 240_000;
+const MIN_ATTEMPT_MS = 30_000; // bundan az süre kaldıysa yeni denemeye başlama
+const MAX_ROUNDS = 3; // tüm modeller meşgulse (429) listenin baştan kaç kez deneneceği
+const ROUND_PAUSE_MS = 5_000; // turlar arası bekleme
+// Modeller bu sırayla denenir: ilki hata verirse (yoğunluk, sessizlik, geçersiz cevap) sıradakine geçilir.
+// Ücretsiz modeller sık sık "upstream" yoğunluğu (429) verir; bu yüzden liste uzun tutulur.
+// Yeni bir yedek model eklemek için listeye ekle (güncel ücretsiz modeller: https://openrouter.ai/models?q=free).
 const DEFAULT_MODELS = [
-  "z-ai/glm-5.3:free",
-  "nvidia/nemotron-3.5-super-vl:free",
+  "z-ai/glm-5.3:free", // en hızlı, ama sık yoğun
+  "nvidia/nemotron-3.5-super-vl:free", // yavaş ama genelde müsait
+  "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
+  "prime-intellect/intellect-4:free",
+  "nvidia/nemotron-3.5-lightning:free", // en yavaşı, son çare
 ];
 
 // .env içinde OPENROUTER_MODELS="model1,model2" yazılırsa bu listeyi kullanır (isteğe bağlı)
@@ -136,40 +143,99 @@ function stripCodeFence(text: string) {
   return text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
 }
 
-// Bir OpenRouter isteği. Hata olursa, HTTP kodunu taşıyan bir hata fırlatır.
-async function requestCompletion(model: string, apiKey: string, system: string, user: string, timeoutMs: number) {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      temperature: 0.6,
-      max_tokens: 8000,
-      // Ölçüm: düşünme "low" iken en hızlı ve geçerli sonuç geldi (varsayılan daha yavaş,
-      // tamamen kapalıyken model JSON üretemedi). Desteklemeyen modeller bu ayarı yok sayar.
-      reasoning: { effort: "low" },
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "quiz_questions", schema: QUIZ_JSON_SCHEMA },
+// Bir OpenRouter isteği. Cevap akış (stream) olarak parça parça okunur:
+// - Model yazmaya (ya da düşünmeye) devam ettiği sürece beklenir.
+// - SILENCE_TIMEOUT_MS boyunca hiç parça gelmezse ya da maxMs dolarsa istek iptal edilir.
+// Hata olursa, HTTP kodunu taşıyan bir hata fırlatır.
+async function requestCompletion(model: string, apiKey: string, system: string, user: string, maxMs: number) {
+  const controller = new AbortController();
+  let silenceTimer: ReturnType<typeof setTimeout> | undefined;
+  const resetSilence = () => {
+    clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => controller.abort(new Error(`${SILENCE_TIMEOUT_MS / 1000} sn boyunca cevap gelmedi`)), SILENCE_TIMEOUT_MS);
+  };
+  const totalTimer = setTimeout(() => controller.abort(new Error("toplam bekleme süresi doldu")), maxMs);
+  resetSilence();
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
       },
-    }),
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+      body: JSON.stringify({
+        model,
+        stream: true,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        temperature: 0.6,
+        max_tokens: 8000,
+        // Ölçüm: düşünme "low" iken en hızlı ve geçerli sonuç geldi (varsayılan daha yavaş,
+        // tamamen kapalıyken model JSON üretemedi). Desteklemeyen modeller bu ayarı yok sayar.
+        reasoning: { effort: "low" },
+        response_format: {
+          type: "json_schema",
+          json_schema: { name: "quiz_questions", schema: QUIZ_JSON_SCHEMA },
+        },
+      }),
+      signal: controller.signal,
+    });
 
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw Object.assign(new Error(`HTTP ${res.status}: ${body.slice(0, 200)}`), { status: res.status });
+    if (!res.ok || !res.body) {
+      const body = await res.text().catch(() => "");
+      throw Object.assign(new Error(`HTTP ${res.status}: ${body.slice(0, 200)}`), { status: res.status });
+    }
+
+    // Sunucu-gönderimli olaylar (SSE): her satır "data: {...}". ":" ile başlayan satırlar bekleme
+    // bildirimidir (model henüz yazmıyor), sessizlik sayacını sıfırlamaz.
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let content = "";
+    let reasoningChars = 0;
+    let finishReason: string | null = null;
+    for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+      buffer += decoder.decode(chunk, { stream: true });
+      let newline: number;
+      while ((newline = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, newline).trim();
+        buffer = buffer.slice(newline + 1);
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") continue;
+        let event: {
+          error?: { code?: number; message?: string };
+          choices?: { delta?: { content?: string | null; reasoning?: string | null }; finish_reason?: string | null }[];
+        };
+        try {
+          event = JSON.parse(payload);
+        } catch {
+          continue;
+        }
+        // Akışın ortasında gelen hata (ör. sağlayıcı yoğunluğu)
+        if (event.error) {
+          throw Object.assign(new Error(`Akış hatası: ${String(event.error.message ?? "").slice(0, 200)}`), { status: event.error.code });
+        }
+        const delta = event.choices?.[0]?.delta;
+        if (delta?.content || delta?.reasoning) resetSilence();
+        if (delta?.content) content += delta.content;
+        if (delta?.reasoning) reasoningChars += delta.reasoning.length;
+        finishReason = event.choices?.[0]?.finish_reason ?? finishReason;
+      }
+    }
+    // Boş cevabın nedenini günlüğe yaz (ör. "length": model tüm hakkını düşünmeye harcadı)
+    if (!content) console.warn(`[OpenRouter] ${model} boş cevap: bitiş=${finishReason}, düşünme=${reasoningChars} karakter`);
+    return content || undefined;
+  } catch (error) {
+    // İptal edildiyse nedenini (sessizlik / toplam süre) okunur şekilde bildir
+    if (controller.signal.aborted) throw new Error(String((controller.signal.reason as Error)?.message ?? "zaman aşımı"));
+    throw error;
+  } finally {
+    clearTimeout(silenceTimer);
+    clearTimeout(totalTimer);
   }
-
-  const data = (await res.json()) as { choices?: { message?: { content?: string | null } }[] };
-  return data.choices?.[0]?.message?.content ?? undefined;
 }
 
 // Hatanın yeniden denemeye değer olup olmadığını ve türünü belirler
@@ -186,23 +252,27 @@ function classifyApiError(error: unknown): { code: QuizErrorCode; retry: boolean
 }
 
 // Seçilen ders, konu ve sınıfa göre 10 soru üretir.
-// Modeller sırayla denenir. Tek model varsa, o model bir kez daha denenir (eski davranış).
+// Modeller sırayla denenir. Hepsi geçici bir hata verirse (ör. yoğunluk), kısa bir aradan sonra
+// liste baştan denenir (en fazla MAX_ROUNDS tur ve TOTAL_BUDGET_MS süre).
 export async function generateQuestions(input: { subject: string; topic: string; grade: number }): Promise<QuizQuestion[]> {
   const apiKey = getApiKey();
   const models = getModels();
-  const queue = models.length === 1 ? [models[0], models[0]] : models;
+  const queue: string[] = [];
+  for (let round = 0; round < MAX_ROUNDS; round++) queue.push(...models);
 
   let previousProblem: string | undefined;
   let lastError: QuizGenerationError = new QuizGenerationError("FAILED");
   const startedAt = Date.now();
+  const skip = new Set<string>(); // kalıcı hata veren modeller (ör. model adı artık yok) tekrar denenmez
 
   for (let i = 0; i < queue.length; i++) {
     const model = queue[i];
-    const nextIsSameModel = queue[i + 1] === model;
+    if (skip.has(model)) continue;
+    // Yeni bir tura başlarken kısa bir mola: "upstream" yoğunluğu genelde birkaç saniyede geçer
+    if (i > 0 && i % models.length === 0) await sleep(ROUND_PAUSE_MS);
     // Toplam bekleme bütçesi: kalan süre azsa yeni denemeye hiç girme
     const remaining = TOTAL_BUDGET_MS - (Date.now() - startedAt);
     if (i > 0 && remaining < MIN_ATTEMPT_MS) break;
-    const attemptTimeout = Math.min(REQUEST_TIMEOUT_MS, remaining);
 
     try {
       const content = await requestCompletion(
@@ -210,12 +280,13 @@ export async function generateQuestions(input: { subject: string; topic: string;
         apiKey,
         systemInstruction(input.subject, input.grade),
         buildPrompt(input, previousProblem),
-        attemptTimeout,
+        remaining,
       );
 
       const parsed = parseQuestions(content ? stripCodeFence(content) : content);
       if (parsed.ok) {
-        if (i > 0) console.info(`[OpenRouter] Sorular ${model} ile üretildi (${i + 1}. deneme).`);
+        const seconds = Math.round((Date.now() - startedAt) / 1000);
+        console.info(`[OpenRouter] Sorular ${model} ile üretildi (${i + 1}. deneme, ${seconds} sn).`);
         return parsed.questions.map(shuffleOptions);
       }
 
@@ -230,12 +301,9 @@ export async function generateQuestions(input: { subject: string; topic: string;
       lastError = new QuizGenerationError(code, `API hatası: ${status ?? "bağlantı"}${code === "BAD_KEY" ? " (anahtar reddedildi; OPENROUTER_API_KEY'i kontrol et)" : ""}`);
       // Anahtar hatası tüm modelleri etkiler: diğer modelleri denemenin anlamı yok
       if (code === "BAD_KEY") throw lastError;
-      if (nextIsSameModel) {
-        // Aynı modeli tekrar denemek ancak geçici hatalarda işe yarar
-        if (!retry) throw lastError;
-        await sleep(code === "RATE_LIMIT" ? 3000 : 1000);
-      }
-      // Farklı bir model sıradaysa beklemeden ona geç
+      // Kalıcı hata (ör. model kaldırılmış): bu modeli sonraki turlarda atla
+      if (!retry) skip.add(model);
+      // Sıradaki modele beklemeden geç
     }
   }
 
